@@ -178,12 +178,33 @@ function openAiCompatibleProvider(
   // their own reasoning blocks.
   const answerOnly = (model: Model<Api>, stream: AssistantMessageEventStream) =>
     model.api === "openai-completions" ? splitLeadingThinkBlock(stream) : stream;
+  // pi-ai's Responses client always sends `store: false`, which `supportsStore` only gates for
+  // chat completions. Strict compatible endpoints reject the unknown key with a 400
+  // ("Unrecognized key: \"store\""), so drop it from Responses requests here.
+  const withoutStore = <O extends { onPayload?: (payload: unknown, model: Model<Api>) => unknown }>(
+    model: Model<Api>,
+    options: O | undefined,
+  ): O | undefined => {
+    if (model.api !== "openai-responses") return options;
+    const upstream = options?.onPayload;
+    return {
+      ...(options ?? ({} as O)),
+      onPayload: async (payload: unknown, payloadModel: Model<Api>) => {
+        const next = ((await upstream?.(payload, payloadModel)) ?? payload) as Record<string, unknown>;
+        if (next && typeof next === "object" && "store" in next) {
+          const { store: _store, ...rest } = next;
+          return rest;
+        }
+        return next;
+      },
+    };
+  };
   const safeApi: ProviderStreams = {
     stream: (model, context, options) =>
       answerOnly(
         model,
         api(model.api).stream(model, context, {
-          ...options,
+          ...withoutStore(model, options),
           fetch: createOpenAiCompatibleFetch(options?.fetch, undefined, streamPolicy),
         }),
       ),
@@ -191,7 +212,7 @@ function openAiCompatibleProvider(
       answerOnly(
         model,
         api(model.api).streamSimple(model, context, {
-          ...options,
+          ...withoutStore(model, options),
           fetch: createOpenAiCompatibleFetch(options?.fetch, undefined, streamPolicy),
         }),
       ),
