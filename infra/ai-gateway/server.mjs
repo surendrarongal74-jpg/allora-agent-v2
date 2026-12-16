@@ -85,13 +85,26 @@ function readBody(req) {
   });
 }
 
+// OpenAI-only request fields some free routers reject as unknown keys (400 "Unrecognized key").
+const OPENAI_ONLY_FIELDS = ["store"];
+
 function rewriteModel(body, contentType, model) {
-  if (!model || !body.length || !contentType?.includes("application/json")) return body;
+  if (!body.length || !contentType?.includes("application/json")) return body;
   try {
     const json = JSON.parse(body.toString("utf8"));
-    if (json && typeof json === "object" && "model" in json) {
-      json.model = model;
-      return Buffer.from(JSON.stringify(json));
+    if (json && typeof json === "object") {
+      let changed = false;
+      for (const field of OPENAI_ONLY_FIELDS) {
+        if (field in json) {
+          delete json[field];
+          changed = true;
+        }
+      }
+      if (model && "model" in json) {
+        json.model = model;
+        changed = true;
+      }
+      return changed ? Buffer.from(JSON.stringify(json)) : body;
     }
   } catch {
     /* not JSON: send as is */

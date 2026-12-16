@@ -84,9 +84,16 @@ function localModel(id: string): Model<"openai-completions"> {
     provider: LOCAL_PROVIDER_ID,
     baseUrl: localBaseUrl(),
     reasoning,
+    // `store` is OpenAI's own field; pi-ai sends it to unknown hosts, and local servers and
+    // free routers reject it as an unrecognized key.
     compat: reasoning
-      ? { supportsDeveloperRole: false, supportsReasoningEffort: true, thinkingFormat: "openai" }
-      : { supportsDeveloperRole: false, supportsReasoningEffort: false },
+      ? {
+          supportsStore: false,
+          supportsDeveloperRole: false,
+          supportsReasoningEffort: true,
+          thinkingFormat: "openai",
+        }
+      : { supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: false },
     ...(reasoning ? { thinkingLevelMap: { ...REASONING_THINKING_LEVELS } } : {}),
     input: inputModalities(localVisionModelIds().has(id)),
     // Runs on the operator's own hardware, so there is nothing to bill.
