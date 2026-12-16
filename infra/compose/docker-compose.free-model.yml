@@ -117,6 +117,8 @@ services:
       - ./ai-gateway:/gateway:ro
     environment:
       AI_GATEWAY_PORT: "4100"
+      # How long one request may wait for a rate-limited free provider to reopen before failing.
+      AI_GATEWAY_MAX_WAIT_MS: ${AI_GATEWAY_MAX_WAIT_MS:-30000}
       AI_GATEWAY_API_KEY: ${RAKAZO_LOCAL_MODELS_API_KEY:?Set RAKAZO_LOCAL_MODELS_API_KEY in .env}
       FREE_LLM_API_KEY: ${RAKAZO_LOCAL_MODELS_API_KEY}
       FREELLM_API_KEY: ${RAKAZO_LOCAL_MODELS_API_KEY}

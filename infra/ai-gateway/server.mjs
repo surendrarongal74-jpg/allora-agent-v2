@@ -13,6 +13,11 @@ const PORT = Number(process.env.AI_GATEWAY_PORT || 4100);
 const API_KEY = process.env.AI_GATEWAY_API_KEY || "";
 const FIRST_BYTE_TIMEOUT_MS = Number(process.env.AI_GATEWAY_FIRST_BYTE_TIMEOUT_MS || 45_000);
 const COOLDOWN_MS = Number(process.env.AI_GATEWAY_COOLDOWN_MS || 60_000);
+// When every upstream is rate-limited or down, wait and try them all again instead of failing at
+// once: free providers usually reopen within seconds. This caps the total wait per request.
+const MAX_WAIT_MS = Number(process.env.AI_GATEWAY_MAX_WAIT_MS ?? 30_000);
+const RETRY_BASE_MS = Number(process.env.AI_GATEWAY_RETRY_BASE_MS || 2_000);
+const RETRY_MAX_STEP_MS = 10_000;
 const MAX_BODY_BYTES = 32 * 1024 * 1024;
 const PUBLIC_MODEL = process.env.AI_GATEWAY_MODEL || "auto:coding";
 
@@ -117,8 +122,18 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-async function proxy(req, res, path, body) {
-  const errors = [];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function retryAfterMs(value) {
+  if (!value) return 0;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? Math.max(0, at - Date.now()) : 0;
+}
+
+// One pass over every upstream. Returns true once a response was sent to the client.
+async function tryUpstreams(req, res, path, body, errors, hints) {
   for (const u of orderedUpstreams()) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), FIRST_BYTE_TIMEOUT_MS);
@@ -135,7 +150,9 @@ async function proxy(req, res, path, body) {
       clearTimeout(timer);
       if (retryable(upstreamRes.status)) {
         const text = await upstreamRes.text().catch(() => "");
-        coolDown(u, `HTTP ${upstreamRes.status}`, upstreamRes.headers.get("retry-after"));
+        const retryAfter = upstreamRes.headers.get("retry-after");
+        coolDown(u, `HTTP ${upstreamRes.status}`, retryAfterMs(retryAfter) / 1000);
+        hints.push(retryAfterMs(retryAfter));
         errors.push({ upstream: u.name, status: upstreamRes.status, body: text.slice(0, 300) });
         continue;
       }
@@ -147,21 +164,53 @@ async function proxy(req, res, path, body) {
         if (v) outHeaders[h] = v;
       }
       res.writeHead(upstreamRes.status, outHeaders);
-      if (!upstreamRes.body) return res.end();
-      for await (const chunk of upstreamRes.body) res.write(chunk);
-      return res.end();
+      if (upstreamRes.body) for await (const chunk of upstreamRes.body) res.write(chunk);
+      res.end();
+      return true;
     } catch (err) {
       clearTimeout(timer);
       if (res.headersSent) {
         // Mid-stream failure: nothing can be replayed once bytes reached the client.
         log("stream broke after first byte", { upstream: u.name, error: String(err) });
-        return res.end();
+        res.end();
+        return true;
       }
       coolDown(u, err.name === "AbortError" ? "timeout" : String(err.cause?.code || err.message));
       errors.push({ upstream: u.name, error: String(err.cause?.code || err.message) });
     }
   }
-  log("all upstreams failed", { errors });
+  return false;
+}
+
+async function proxy(req, res, path, body) {
+  const started = Date.now();
+  let clientGone = false;
+  res.on("close", () => {
+    if (!res.writableEnded) clientGone = true;
+  });
+  let errors = [];
+  let lastWaitMs = 0;
+  for (let round = 0; ; round += 1) {
+    errors = [];
+    const hints = [];
+    if (await tryUpstreams(req, res, path, body, errors, hints)) return;
+    // Every upstream refused this round. Wait (honouring Retry-After, capped) and go again while
+    // the request's wait budget lasts and the client is still connected.
+    const step = Math.min(RETRY_BASE_MS * 2 ** round, RETRY_MAX_STEP_MS);
+    const positive = hints.filter((h) => h > 0);
+    const hinted = positive.length ? Math.min(...positive, RETRY_MAX_STEP_MS) : 0;
+    const waitMs = Math.max(step, hinted);
+    const left = MAX_WAIT_MS - (Date.now() - started);
+    if (waitMs > left || clientGone) {
+      lastWaitMs = Math.max(waitMs, 1_000);
+      break;
+    }
+    log("all upstreams busy, waiting to retry", { round, waitMs });
+    await sleep(waitMs);
+  }
+  log("all upstreams failed", { errors, waitedMs: Date.now() - started });
+  if (res.headersSent || clientGone) return res.end();
+  res.setHeader("retry-after", String(Math.ceil(lastWaitMs / 1000)));
   sendJson(res, 503, {
     error: { message: "All free AI providers are busy right now. Please try again in a minute.", type: "upstreams_unavailable", details: errors },
   });
