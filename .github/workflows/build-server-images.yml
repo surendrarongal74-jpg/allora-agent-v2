@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
       - name: Image name (GHCR needs lowercase)
         id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/allora-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/allora-v2-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - name: Log in to GHCR
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
@@ -96,7 +96,7 @@ jobs:
       - name: Check anonymous pull access
         continue-on-error: true
         run: |
-          repo="${GITHUB_REPOSITORY_OWNER,,}/allora-${{ matrix.name }}"
+          repo="${GITHUB_REPOSITORY_OWNER,,}/allora-v2-${{ matrix.name }}"
           token=$(curl -fsS "https://ghcr.io/token?scope=repository:${repo}:pull" | jq -r .token)
           if curl -fsS -o /dev/null -H "Authorization: Bearer ${token}" \
             -H "Accept: application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.oci.image.index.v1+json" \
