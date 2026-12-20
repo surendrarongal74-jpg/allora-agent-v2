@@ -1,0 +1,194 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/core/src/locale/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "locale-rs",
+  "exports": [
+    {
+      "name": "localTimezone",
+      "file": "packages/core/src/locale/device-timezone.ts",
+      "line": 2,
+      "params": [],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sameTimeZone",
+      "file": "packages/core/src/locale/device-timezone.ts",
+      "line": 15,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "timeZonePlace",
+      "file": "packages/core/src/locale/device-timezone.ts",
+      "line": 24,
+      "params": [
+        {
+          "name": "zone",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "deviceTimezoneStep",
+      "file": "packages/core/src/locale/device-timezone.ts",
+      "line": 49,
+      "params": [
+        {
+          "name": "device",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "account",
+          "ts_type": "string | null",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "kept",
+          "ts_type": "{ device: string; account: string } | null",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "\"adopt\" | \"ask\" | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseKeptTimezone",
+      "file": "packages/core/src/locale/device-timezone.ts",
+      "line": 61,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ device: string; account: string } | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "textDirectionForLocale",
+      "file": "packages/core/src/locale/text-direction.ts",
+      "line": 11,
+      "params": [
+        {
+          "name": "localeTag",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(\"ltr\" | \"rtl\")",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "translate",
+      "file": "packages/core/src/locale/translate.ts",
+      "line": 5,
+      "params": [
+        {
+          "name": "catalog",
+          "ts_type": "Readonly<Record<string, string>> | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "message",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "values",
+          "ts_type": "Record<string, string | number>",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "matchUiLocale",
+      "file": "packages/core/src/locale/ui-locale.ts",
+      "line": 49,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string | null | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "supported",
+          "ts_type": "readonly (string)[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(string) | \"en\"",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "reportUiLocale",
+      "file": "packages/core/src/locale/ui-locale.ts",
+      "line": 80,
+      "reason": "takes or returns a function"
+    }
+  ],
+  "allocator": "rusty_alloc",
+  "end_state": "scaffold"
+}

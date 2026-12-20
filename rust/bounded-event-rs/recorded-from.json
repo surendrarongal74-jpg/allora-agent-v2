@@ -1,0 +1,66 @@
+{
+  "unit": "packages/logging/src/bounded-event.ts",
+  "files": 1,
+  "fingerprint": "942b85d38286216f",
+  "file_sha256": {
+    "packages/logging/src/bounded-event.ts": "9b8a8da472a95d41fd37d19fdf3b23017eee52d2e4d00278b379b06e64f4b17a"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 222,
+  "cases_hash": "3f52076a2af867ab",
+  "coverage": {
+    "lines": 92,
+    "reached": 90,
+    "files": [
+      {
+        "file": "packages/logging/src/bounded-event.ts",
+        "lines": 92,
+        "reached": 90,
+        "missed": "35-36"
+      }
+    ]
+  },
+  "generated": 222,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/logging/src/bounded-event.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/bounded-event.jsonl"
+    ],
+    "cwd": "."
+  }
+}

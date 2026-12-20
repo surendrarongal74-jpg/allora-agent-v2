@@ -1,0 +1,32 @@
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": {"source": "device"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": {"source": "connected", "accountId": "x"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": {}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": "str"}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": null}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars"}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": {"source": "connected", "accountId": "a", "calendarId": "c"}, "window": {"from": "2026-01-01T00:00:00Z", "to": "2026-01-02T00:00:00Z"}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "create_calendar_event", "input": {"calendar": {"source": "device", "accountId": "a", "calendarId": "c"}, "event": {"title": "t"}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_reminders", "input": {"list": {"accountId": "a", "listId": "l"}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_reminders", "input": {}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "create_reminder", "input": {"list": {"accountId": "a", "listId": "l"}, "title": "x"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "complete_reminder", "input": {"list": {"accountId": "a", "listId": "l"}, "reminderId": "r"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": null}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": {}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": {"source": 5}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": "s"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": [1, 2]}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": "calendar"}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": 5}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": null}]}
+{"fn": "calendarOperationSource", "args": [{"action": "other", "input": {"calendar": {"source": "device"}}}]}
+{"fn": "calendarOperationSource", "args": [{"input": {"source": "device"}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": {"source": {"$undefined": true}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": [1]}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendars", "input": true}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"calendar": {"$undefined": true}}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "list_calendar_events", "input": {"$undefined": true}}]}
+{"fn": "calendarOperationSource", "args": [{"action": "LIST_CALENDARS", "input": {"source": "device"}}]}
+{"fn": "calendarOperationSource", "args": ["x"]}
+{"fn": "calendarOperationSource", "args": [5]}
+{"fn": "calendarOperationSource", "args": [true]}
+{"fn": "calendarOperationSource", "args": [[]]}

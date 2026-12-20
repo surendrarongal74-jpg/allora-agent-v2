@@ -1,0 +1,47 @@
+{"fn": "mermaidSvgImage", "args": ["<svg id=\"m\" width=\"100%\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width: 320.5px;\" viewBox=\"0 0 320.5 200\" role=\"graphics-document\"><title>Flow &amp; more &lt;x&gt; &quot;q&quot; &#39;s&#39; &copy;</title><g/></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"-8 -8 100.2 50.7\" width=\"100%\" height=\"40\"><g>a b</g></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg\nheight=\"10\"\twidth=\"20\" viewBox=\"0,0,10,10\"><title>  </title></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 0 10\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 10\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\" 0 0 0x10 1e2 \"><title>Caf\u00e9 \u2615 \ud83d\ude00</title></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 Infinity 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 abc 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 .5 5.\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 +7 0b11\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 inf 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svgfoo viewBox=\"0 0 5 5\"></svgfoo><svg viewBox=\"0 0 6 6\" style=\"max-width:12px;color:red\"><title id=\"t\">T</title></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0\u00a00\u00a05\u00a05\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg\u0085viewBox=\"0 0 5 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg\ufeffviewBox=\"0 0 5 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg style=\"max-width: 50px\" viewBox=\"0 0 9.0001 3.3\"> <text>$& $1 x</text></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 9 3\"></svg><svg viewBox=\"0 0 9 3\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["no svg here"]}
+{"fn": "mermaidSvgImage", "args": ["<SVG viewBox=\"0 0 5 5\"></SVG>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 1e400 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 00012 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 1_0 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 5 5\"><title>a</title><title>b</title></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 5 5\" data-x=\"a>b\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 -5 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 0x 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 1e 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 12345678901234567890 5\"></svg>"]}
+{"fn": "mermaidSvgImage", "args": ["<svg viewBox=\"0 0 4.000000000000001 5\"></svg>"]}
+{"fn": "isMermaidFence", "args": ["mermaid"]}
+{"fn": "isMermaidFence", "args": ["Mermaid title=\"x\""]}
+{"fn": "isMermaidFence", "args": ["  MERMAID\tx"]}
+{"fn": "isMermaidFence", "args": ["mermaid\u0085"]}
+{"fn": "isMermaidFence", "args": ["\ufeffmermaid"]}
+{"fn": "isMermaidFence", "args": ["mermaid\u00a0x"]}
+{"fn": "isMermaidFence", "args": ["mermaids"]}
+{"fn": "isMermaidFence", "args": [""]}
+{"fn": "isMermaidFence", "args": ["\u2028mermaid"]}
+{"fn": "isMermaidFence", "args": ["MERMA\u0130D"]}
+{"fn": "isMermaidFence", "args": [null]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "dark", {"fontFamily": "Inter", "surface": "#000"}]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "dark", {"surface": null}]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "dark", {"fontFamily": null}]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "dark", {"fontFamily": {"$undefined": true}}]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "dark", {}]}
+{"fn": "chatMermaidConfig", "args": [{"card": "#111", "mutedForeground": "#999", "foreground": "#fff", "accent": "#a", "secondary": "#s", "muted": "#m", "destructiveFill": "#d", "destructiveForeground": "#df"}, "light"]}

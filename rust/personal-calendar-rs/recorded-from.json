@@ -1,0 +1,66 @@
+{
+  "unit": "packages/contracts/src/personal-calendar/",
+  "files": 1,
+  "fingerprint": "eb832111461487b5",
+  "file_sha256": {
+    "packages/contracts/src/personal-calendar/personal-calendar.ts": "169caeddf4b89baed95d3023ac61a1291494b43d5e9143c92893f9603abdf054"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 41,
+  "cases_hash": "549035dbacd1566e",
+  "coverage": {
+    "lines": 166,
+    "reached": 158,
+    "files": [
+      {
+        "file": "packages/contracts/src/personal-calendar/personal-calendar.ts",
+        "lines": 166,
+        "reached": 158,
+        "missed": "12-17, 34-35"
+      }
+    ]
+  },
+  "generated": 41,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/contracts/src/personal-calendar/personal-calendar.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/personal-calendar.jsonl"
+    ],
+    "cwd": "."
+  }
+}

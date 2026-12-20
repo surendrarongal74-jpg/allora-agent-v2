@@ -1,0 +1,86 @@
+{
+  "unit": "packages/contracts/src/text/",
+  "files": 7,
+  "fingerprint": "5c32a1d45228cebd",
+  "file_sha256": {
+    "packages/contracts/src/testing/timing.test-support.ts": "44f8734dad3690f1d66468c4c48c80c1818721607eb8f344e1001e8ae65b332c",
+    "packages/contracts/src/text/link-label.test.ts": "e02b989bd8a21a4fa3eb9ca2a6c3453cf14ebb31b6674fd15780186b5f09faaa",
+    "packages/contracts/src/text/link-label.ts": "2ca6b03ef2253b4a207720d950c034e9557ea21d64a1173a312a958e2a1918f2",
+    "packages/contracts/src/text/markdown-text.test.ts": "7a61c3daf3b9574f71c21ed76dcca7e2342cf474ce0795ca91b2ed576faa9a0d",
+    "packages/contracts/src/text/markdown-text.ts": "94fd5ef1ab731cbe4b9e5eb0e744b66d0c70d2e8ce782149de1fd7ce96eb914e",
+    "packages/contracts/src/text/trim-chars.test.ts": "55a7fdebc8b13a9a9842b98e3c5a012243bf1f5ddbf447083b1177f78f97b74a",
+    "packages/contracts/src/text/trim-chars.ts": "1f55c1120a9a3490c854069392226ef21eb4a56af3c768b035e9a91b029e5041"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 1308,
+  "cases_hash": "4ff96515ecbeb5cd",
+  "coverage": {
+    "lines": 113,
+    "reached": 113,
+    "files": [
+      {
+        "file": "packages/contracts/src/text/link-label.ts",
+        "lines": 53,
+        "reached": 53,
+        "missed": ""
+      },
+      {
+        "file": "packages/contracts/src/text/markdown-text.ts",
+        "lines": 45,
+        "reached": 45,
+        "missed": ""
+      },
+      {
+        "file": "packages/contracts/src/text/trim-chars.ts",
+        "lines": 15,
+        "reached": 15,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 1308,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/contracts/src/text/link-label.ts",
+    "packages/contracts/src/text/markdown-text.ts",
+    "packages/contracts/src/text/trim-chars.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/text.jsonl"
+    ],
+    "cwd": "."
+  }
+}

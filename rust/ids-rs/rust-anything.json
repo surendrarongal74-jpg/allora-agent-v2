@@ -1,0 +1,98 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/logging/src/ids.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "ids-rs",
+  "exports": [
+    {
+      "name": "isValidRequestId",
+      "file": "packages/logging/src/ids.ts",
+      "line": 20,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "value is string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseTraceparent",
+      "file": "packages/logging/src/ids.ts",
+      "line": 30,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "TraceParent | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatTraceparent",
+      "file": "packages/logging/src/ids.ts",
+      "line": 41,
+      "params": [
+        {
+          "name": "traceId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "spanId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "flags",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "generateRequestId",
+      "file": "packages/logging/src/ids.ts",
+      "line": 8,
+      "reason": "returns crypto.randomUUID(), which record cannot pin"
+    },
+    {
+      "name": "generateTraceId",
+      "file": "packages/logging/src/ids.ts",
+      "line": 12,
+      "reason": "returns crypto.randomBytes, which record cannot pin"
+    },
+    {
+      "name": "generateSpanId",
+      "file": "packages/logging/src/ids.ts",
+      "line": 16,
+      "reason": "returns crypto.randomBytes, which record cannot pin"
+    }
+  ],
+  "end_state": "scaffold"
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/logging/src/context.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "context-rs",
+  "exports": [
+    {
+      "name": "getLogContext",
+      "file": "packages/logging/src/context.ts",
+      "line": 11,
+      "params": [],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "runWithLogContext",
+      "file": "packages/logging/src/context.ts",
+      "line": 15,
+      "reason": "takes or returns a function"
+    },
+    {
+      "name": "enrichLogContext",
+      "file": "packages/logging/src/context.ts",
+      "line": 20,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "allocator": "rusty_alloc",
+  "end_state": "scaffold"
+}

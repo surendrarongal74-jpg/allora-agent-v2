@@ -1,0 +1,80 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/chat-ui/src/mermaid.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "mermaid-rs",
+  "exports": [
+    {
+      "name": "isMermaidFence",
+      "file": "packages/chat-ui/src/mermaid.ts",
+      "line": 4,
+      "params": [
+        {
+          "name": "info",
+          "ts_type": "string | undefined | null",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "mermaidSvgImage",
+      "file": "packages/chat-ui/src/mermaid.ts",
+      "line": 21,
+      "params": [
+        {
+          "name": "svg",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ src: string; width: number; height: number; alt: string } | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "chatMermaidConfig",
+      "file": "packages/chat-ui/src/mermaid.ts",
+      "line": 79,
+      "params": [
+        {
+          "name": "palette",
+          "ts_type": "{\n  background: string;\n  /** Modals: a step lighter than the page so they read as raised above it. */\n  dialog: string;\n  foreground: string;\n  card: string;\n  cardForeground: string;\n  popover: string;\n  popoverForeground: string;\n  /** Fill and hairline where native Liquid Glass is unavailable (Android, iOS before 26). */\n  glassFill: string;\n  glassStroke: string;\n  primary: string;\n  primaryForeground: string;\n  secondary: string;\n  secondaryForeground: string;\n  chatUser: string;\n  /** White in both themes: the user bubble is a solid fill (light grey in dark, near-black in light). */\n  chatUserForeground: string;\n  muted: string;\n  mutedForeground: string;\n  /** Tertiary text: placeholders, list markers, quote bars, timestamps. */\n  faintForeground: string;\n  accent: string;\n  accentForeground: string;\n  /** Destructive text and outlines. */\n  destructive: string;\n  /** Solid destructive fill (Hang up, a filled Delete); its text is `destructiveForeground`. */\n  destructiveFill: string;\n  destructiveForeground: string;\n  border: string;\n  input: string;\n  ring: string;\n  sidebar: string;\n  sidebarForeground: string;\n  sidebarBorder: string;\n  sidebarAccent: string;\n  sidebarAccentForeground: string;\n  link: string;\n  /** Backing behind a link's site icon. White in both themes so dark logos stay visible on any bubble. */\n  faviconPlate: string;\n  success: string;\n  warning: string;\n  statusWorking: string;\n  /** Unread dot. The one blue in the inbox, in both themes. */\n  unread: string;\n  /** Working dot on a busy bot's avatar. The one green, in both themes. */\n  workingDot: string;\n  overlay: string;\n  scrollbar: string;\n  scrollbarHover: string;\n  /** The folded page icon a chat names a page with: its sheet, edge, fold and two text lines. */\n  pageIconSheet: string;\n  pageIconEdge: string;\n  pageIconFold: string;\n  pageIconLine: string;\n  pageIconLineSoft: string;\n  /** The rounded page tile on a page card's footer: fill, edge and its text lines. */\n  pageTile: string;\n  pageTileEdge: string;\n  pageTileLine: string;\n}",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "appearance",
+          "ts_type": "(\"light\" | \"dark\")",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "arg2",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "({\n  startOnLoad: false;\n  securityLevel: \"strict\";\n  secure: string[];\n  suppressErrorRendering: true;\n  htmlLabels: false;\n  flowchart: { htmlLabels: false };\n  theme: \"base\";\n  darkMode: boolean;\n  fontFamily: string;\n  themeVariables: Record<string, string | boolean>;\n})",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "end_state": "scaffold"
+}

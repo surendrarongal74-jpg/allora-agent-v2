@@ -1,0 +1,142 @@
+{"fn": "linkLabel", "args": ["https://x.com/elonmusk/status/123?s=20", "https://x.com/elonmusk/status/123?s=20"]}
+{"fn": "linkLabel", "args": ["https://www.example.com/", "https://www.example.com/"]}
+{"fn": "linkLabel", "args": ["http://example.com", "http://example.com"]}
+{"fn": "linkLabel", "args": ["www.example.com/docs/", "http://www.example.com/docs/"]}
+{"fn": "linkLabel", "args": ["https://example.com/caf%C3%A9#menu", "https://example.com/caf%C3%A9#menu"]}
+{"fn": "linkLabel", "args": ["https://example.com:8080/a", "https://example.com:8080/a"]}
+{"fn": "linkLabel", "args": ["https://github.com/example-org/example-repository/pull/12345/files", "https://github.com/example-org/example-repository/pull/12345/files"]}
+{"fn": "linkLabel", "args": ["http://example.com/?q=1", "http://example.com/?q=1"]}
+{"fn": "linkLabel", "args": ["https://example.com/%E2%80%AEgnp.exe%E2%80%8B%E2%81%A0%EF%BB%BF%E2%81%A6x%0A", "https://example.com/%E2%80%AEgnp.exe%E2%80%8B%E2%81%A0%EF%BB%BF%E2%81%A6x%0A"]}
+{"fn": "linkLabel", "args": ["https://аpple.com/login", "https://аpple.com/login"]}
+{"fn": "linkLabel", "args": ["https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaa😀tail", "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaa😀tail"]}
+{"fn": "linkLabel", "args": ["https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaa😀tail", "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaa😀tail"]}
+{"fn": "linkLabel", "args": ["https://example.com/😀", "https://example.com/😀"]}
+{"fn": "linkLabel", "args": ["https://www.paypal.com.account-verify-login-secure-update.example.com/a/very/long/path/that/goes/on", "https://www.paypal.com.account-verify-login-secure-update.example.com/a/very/long/path/that/goes/on"]}
+{"fn": "linkLabel", "args": ["https://example.com/%E0%A4%A", "https://example.com/%E0%A4%A"]}
+{"fn": "linkLabel", "args": ["https://example.com/%C3%28abc", "https://example.com/%C3%28abc"]}
+{"fn": "linkLabel", "args": ["https://example.com/%ZZ", "https://example.com/%ZZ"]}
+{"fn": "linkLabel", "args": ["https://example.com/a%2Fb%3Fc%23d", "https://example.com/a%2Fb%3Fc%23d"]}
+{"fn": "linkLabel", "args": ["https://[::1]:8080/x", "https://[::1]:8080/x"]}
+{"fn": "linkLabel", "args": ["HTTPS://WWW.Example.COM/Path/", "HTTPS://WWW.Example.COM/Path/"]}
+{"fn": "linkLabel", "args": ["https://example.com:443/a", "https://example.com:443/a"]}
+{"fn": "linkLabel", "args": ["http://example.com:80/b///", "http://example.com:80/b///"]}
+{"fn": "linkLabel", "args": ["ftp://example.com/x", "ftp://example.com/x"]}
+{"fn": "linkLabel", "args": ["https://user:pw@example.com/p", "https://user:pw@example.com/p"]}
+{"fn": "linkLabel", "args": ["https://例え.jp/パス", "https://例え.jp/パス"]}
+{"fn": "linkLabel", "args": ["https://example.com/éééééééééééééééééééééééééééééééééééééééé", "https://example.com/éééééééééééééééééééééééééééééééééééééééé"]}
+{"fn": "linkLabel", "args": ["https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80", "https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80https://example.com/%F0%9F%98%80"]}
+{"fn": "linkLabel", "args": ["https://example.com/%ED%A0%80", "https://example.com/%ED%A0%80"]}
+{"fn": "linkLabel", "args": ["https://example.com/%C0%AF", "https://example.com/%C0%AF"]}
+{"fn": "linkLabel", "args": ["https://example.com/a b", "https://example.com/a b"]}
+{"fn": "linkLabel", "args": ["https://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/é", "https://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/éhttps://example.com/é"]}
+{"fn": "linkLabel", "args": ["https://WWW.example.com/x", "https://WWW.example.com/x"]}
+{"fn": "linkLabel", "args": ["http://example.com/docs", "https://example.com/docs/"]}
+{"fn": "linkLabel", "args": ["https://example.com/café", "https://example.com/caf%C3%A9"]}
+{"fn": "linkLabel", "args": ["https://example.com/‮txt.exe", "https://example.com/%E2%80%AEtxt.exe"]}
+{"fn": "linkLabel", "args": ["Post", "https://x.com/a/status/1"]}
+{"fn": "linkLabel", "args": ["https://other.example", "https://x.com/"]}
+{"fn": "linkLabel", "args": ["mailto:me@example.com", "mailto:me@example.com"]}
+{"fn": "linkLabel", "args": ["/docs", "/docs"]}
+{"fn": "linkLabel", "args": ["  HTTPS://Example.com/Docs/  ", "https://example.com/docs"]}
+{"fn": "linkLabel", "args": ["﻿https://example.com/a﻿", "https://example.com/a"]}
+{"fn": "linkLabel", "args": ["https://example.com/a", "https://example.com/a"]}
+{"fn": "linkLabel", "args": [" https://example.com/a　", "https://example.com/a"]}
+{"fn": "linkLabel", "args": ["https://example.com/ΣΑΣ", "https://example.com/σας"]}
+{"fn": "linkLabel", "args": ["example.com/%E2%82%AC", "https://example.com/%E2%82%AC"]}
+{"fn": "linkLabel", "args": ["example.com/a%2Fb", "https://example.com/a%2Fb"]}
+{"fn": "linkLabel", "args": ["https://example.com/a%zz", "https://example.com/a%zz"]}
+{"fn": "linkLabel", "args": ["https://ex­ample.com/", "https://ex­ample.com/"]}
+{"fn": "linkLabel", "args": ["https://xn--pple-43d.com/", "https://xn--pple-43d.com/"]}
+{"fn": "linkLabel", "args": ["https://192.168.0.1/a", "https://192.168.0.1/a"]}
+{"fn": "linkLabel", "args": ["https://0x7f.1/a", "https://0x7f.1/a"]}
+{"fn": "linkLabel", "args": ["https://exa mple.com/", "https://exa mple.com/"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"Chart\" data-alt=\"Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img data-alt=\"Decorative\" alt=\"Chart\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img title=\"1 > 0\" alt=\"Chart\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img title='1 > 0' alt='Chart'>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"Chart\" title=\"alt=Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img title=\"alt=Decorative\" alt=\"Chart\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"Chart alt=Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"1 > 0\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<IMG SRC=x ALT = 'Chart &amp; graph' />"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=Chart>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"First\" alt=\"Second\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"&lt; &#67; &#x1f600; &quot; &apos; &nbsp;\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"a&#xD800;b &#56320;\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"&#0;&#x110000;&#99999999999999999999;\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"&#9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999;\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img data-alt=\"Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img title=\"alt=Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img><span alt=\"Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img-custom alt=\"Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<span alt=\"Decorative\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<br>"]}
+{"fn": "droppedTableHtmlText", "args": ["<BR />"]}
+{"fn": "droppedTableHtmlText", "args": ["<img                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        >"]}
+{"fn": "droppedTableHtmlText", "args": ["<img                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        />"]}
+{"fn": "droppedTableHtmlText", "args": ["<img                                                                                                    alt=\"Chart\"                                                                                                    >"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"x"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt='x\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img\talt=a b>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=a>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img﻿alt=a>"]}
+{"fn": "droppedTableHtmlText", "args": ["<imgalt=a>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img/alt=x>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=x/>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img ALT=X>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt = \"sp aced\" >"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=`x`>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"&AMP;&Lt;&#X41;&#x;&#;&amp\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"a\"b>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img a<b alt=x>"]}
+{"fn": "droppedTableHtmlText", "args": ["<İmg alt=x>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"K\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img\nalt=\"nl\">"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=x>trailing"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=x><img alt=y>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img src=\"a>b\" alt=c>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img =x alt=y>"]}
+{"fn": "droppedTableHtmlText", "args": ["<img alt=\"&#x1F600;&#128512;&#xFFFF;\">"]}
+{"fn": "decodeHtmlEntities", "args": ["&amp;&lt;&gt;&quot;&apos;&nbsp;"]}
+{"fn": "decodeHtmlEntities", "args": ["&AMP; &Nbsp; &#X41; &#x41; &#65;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#0; &#x110000; &#xD800; &#xdfff; &#1114111;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#x0000000000000000000000000000000000000000000000000041;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#x;&#;&amp"]}
+{"fn": "decodeHtmlEntities", "args": ["&copy; &hellip;"]}
+{"fn": "decodeHtmlEntities", "args": ["&&amp;;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#xg;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#12a;"]}
+{"fn": "decodeHtmlEntities", "args": ["a&#x1F600;b"]}
+{"fn": "decodeHtmlEntities", "args": ["K&amp;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#x10FFFF;"]}
+{"fn": "decodeHtmlEntities", "args": ["&#00000000000000000000065;"]}
+{"fn": "trimEndChars", "args": ["a--b---", "-"]}
+{"fn": "trimStartChars", "args": ["a--b---", "-"]}
+{"fn": "trimEndChars", "args": ["---", "-"]}
+{"fn": "trimStartChars", "args": ["---", "-"]}
+{"fn": "trimEndChars", "args": ["", "-"]}
+{"fn": "trimStartChars", "args": ["", "-"]}
+{"fn": "trimEndChars", "args": ["//a/b", "/"]}
+{"fn": "trimStartChars", "args": ["//a/b", "/"]}
+{"fn": "trimEndChars", "args": ["ab", "/"]}
+{"fn": "trimStartChars", "args": ["ab", "/"]}
+{"fn": "trimEndChars", "args": ["x😀", "😀"]}
+{"fn": "trimStartChars", "args": ["x😀", "😀"]}
+{"fn": "trimEndChars", "args": ["😀", "𐘀"]}
+{"fn": "trimStartChars", "args": ["😀", "𐘀"]}
+{"fn": "trimEndChars", "args": ["𐘀", "😀"]}
+{"fn": "trimStartChars", "args": ["𐘀", "😀"]}
+{"fn": "trimEndChars", "args": ["😀x", "😀"]}
+{"fn": "trimStartChars", "args": ["😀x", "😀"]}
+{"fn": "trimEndChars", "args": ["abc", ""]}
+{"fn": "trimStartChars", "args": ["abc", ""]}
+{"fn": "trimEndChars", "args": ["aaa", "a"]}
+{"fn": "trimStartChars", "args": ["aaa", "a"]}
+{"fn": "trimEndChars", "args": ["é", "é"]}
+{"fn": "trimStartChars", "args": ["é", "é"]}
+{"fn": "trimEndChars", "args": ["á", "́"]}
+{"fn": "trimStartChars", "args": ["á", "́"]}
