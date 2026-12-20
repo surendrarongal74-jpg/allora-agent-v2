@@ -11,8 +11,11 @@ import { fitModel } from "./model-fit";
  * marked `last_resort`, so local chat still has something to try.
  */
 
-/** Why a model must not be picked automatically again on this phone. */
-export type DemotionReason = "too_slow" | "low_memory" | "load_failed" | "crashed";
+/**
+ * Why a model must not be picked automatically again on this phone. `storage` is only ever set for one
+ * plan, while looking for a model that fits the free space; it is never persisted.
+ */
+export type DemotionReason = "too_slow" | "low_memory" | "load_failed" | "crashed" | "storage";
 
 /** What this phone has taught the engine; it persists this between launches. */
 export type SelectionHistory = { demoted?: Partial<Record<string, DemotionReason>> };

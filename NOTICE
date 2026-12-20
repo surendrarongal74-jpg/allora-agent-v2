@@ -35,10 +35,11 @@ over the Chrome DevTools Protocol by infra/sandboxes/computer/rakazo-cdp-broker.
 Obscura is Copyright its authors and is used, unmodified, under the Apache
 License, Version 2.0.
 
-The mobile app's on-device model device detection, catalogue and selection
-(apps/mobile/lib/local-ai/device, apps/mobile/lib/local-ai/catalog and
-apps/mobile/lib/local-ai/policy) adapt the device classification, memory
-budget, model catalogue, fit check and model selection of AntiChat, https://github.com/fjenn/antichat-publik, Copyright (c)
+The mobile app's on-device model device detection, catalogue, selection and
+downloads (apps/mobile/lib/local-ai/device, apps/mobile/lib/local-ai/catalog,
+apps/mobile/lib/local-ai/policy and apps/mobile/lib/local-ai/downloads) adapt
+the device classification, memory budget, model catalogue, fit check, model
+selection and download policy of AntiChat, https://github.com/fjenn/antichat-publik, Copyright (c)
 2024 Asghar Ghorbani and Copyright (c) 2026 Finn Jennen, used under the MIT
 License. That code bundles the chip tables of PocketPal AI,
 https://github.com/a-ghorbani/pocketpal-ai, Copyright (c) 2024 Asghar
