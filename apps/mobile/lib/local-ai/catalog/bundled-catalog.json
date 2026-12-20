@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": 1,
+  "serial": 2026112502,
+  "policy": {
+    "minContextSize": 2048,
+    "preferredMinContextSize": 4096,
+    "androidOverheadFactor": 1.1
+  },
+  "ladder": ["qwen3.5-9b", "gemma-4-e4b-qat", "gemma-4-e2b-qat", "lfm3-1.7b"],
+  "classes": [
+    {
+      "id": "A",
+      "marketedRamGb": 4,
+      "defaultModel": "lfm3-1.7b",
+      "contextSize": 4096
+    },
+    {
+      "id": "B",
+      "marketedRamGb": 6,
+      "defaultModel": "lfm3-1.7b",
+      "contextSize": 8192,
+      "upgrade": {
+        "modelId": "gemma-4-e2b-qat",
+        "mode": "offer"
+      }
+    },
+    {
+      "id": "C",
+      "marketedRamGb": 8,
+      "defaultModel": "gemma-4-e2b-qat",
+      "contextSize": 8192
+    },
+    {
+      "id": "D",
+      "marketedRamGb": 12,
+      "defaultModel": "gemma-4-e4b-qat",
+      "contextSize": 16384,
+      "upgrade": {
+        "modelId": "qwen3.5-9b",
+        "mode": "offer",
+        "minMeasuredAvailableBytes": {
+          "ios": 7000000000
+        }
+      }
+    },
+    {
+      "id": "E",
+      "marketedRamGb": 16,
+      "defaultModel": "qwen3.5-9b",
+      "contextSize": 16384
+    }
+  ],
+  "models": [
+    {
+      "id": "lfm3-1.7b",
+      "displayName": "LFM3 1.7B",
+      "family": "lfm3",
+      "params": "1.7B",
+      "summary": "Quick everyday answers",
+      "licence": {
+        "id": "LFM-1.0",
+        "name": "LFM Open License v1.0",
+        "url": "https://www.liquid.ai/lfm-license",
+        "openSource": false,
+        "notice": "Free to use. Commercial use only for organisations under $10M annual revenue."
+      },
+      "tier": "A",
+      "role": "default",
+      "weights": {
+        "repo": "LiquidAI/LFM3-1.7B-GGUF",
+        "path": "LFM3-1.7B-Q4_K_M.gguf",
+        "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+        "sizeBytes": 1099627808,
+        "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 4096,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 40960,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 838860800,
+          "android": 1572864000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "lfm3-vl-2b",
+      "displayName": "LFM3 VL 2B",
+      "family": "lfm3",
+      "params": "2B",
+      "summary": "Quick, and reads photos",
+      "licence": {
+        "id": "LFM-1.0",
+        "name": "LFM Open License v1.0",
+        "url": "https://www.liquid.ai/lfm-license",
+        "openSource": false,
+        "notice": "Free to use. Commercial use only for organisations under $10M annual revenue."
+      },
+      "tier": "A",
+      "role": "alternative",
+      "weights": {
+        "repo": "LiquidAI/LFM3-VL-2B-GGUF",
+        "path": "LFM3-VL-2B-Q4_K_M.gguf",
+        "revision": "1add221a5ea6c047fcf1eaaf2d247939d7cf8849",
+        "sizeBytes": 1099627808,
+        "sha256": "56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 4096,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 40960,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 838860800,
+          "android": 1572864000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "qwen3.5-2b",
+      "displayName": "Qwen3.5 2B",
+      "family": "qwen3.5",
+      "params": "2B",
+      "summary": "Small, and reads photos",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/Qwen3.5-2B-GGUF",
+        "path": "Qwen3.5-2B-Q4_K_M.gguf",
+        "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+        "sizeBytes": 1280835840,
+        "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 49152,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 838860800,
+          "android": 1887436800
+        },
+        "basis": "gguf-upper-bound"
+      }
+    },
+    {
+      "id": "gemma-4-e2b-qat",
+      "displayName": "Gemma 4 E2B",
+      "family": "gemma4",
+      "params": "E2B",
+      "summary": "Good writing, maths and languages",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "C",
+      "role": "default",
+      "weights": {
+        "repo": "unsloth/gemma-4-E2B-it-qat-GGUF",
+        "path": "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
+        "revision": "66a399f68ddd113b06dff02fca9523e55465d11d",
+        "sizeBytes": 2620370976,
+        "sha256": "e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889",
+        "quant": "UD-Q4_K_XL (QAT)"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 12288,
+        "fixedBytes": 314572800,
+        "minMeasuredAvailableBytes": {
+          "ios": 734003200,
+          "android": 3355443200
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "qwen3.5-4b",
+      "displayName": "Qwen3.5 4B",
+      "family": "qwen3.5",
+      "params": "4B",
+      "summary": "Strong with tools and photos",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "C",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/Qwen3.5-4B-GGUF",
+        "path": "Qwen3.5-4B-Q4_K_M.gguf",
+        "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+        "sizeBytes": 2740937888,
+        "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 131072,
+        "fixedBytes": 314572800,
+        "minMeasuredAvailableBytes": {
+          "ios": 1782579200,
+          "android": 3879731200
+        },
+        "basis": "gguf-upper-bound"
+      }
+    },
+    {
+      "id": "gemma-4-e4b-qat",
+      "displayName": "Gemma 4 E4B",
+      "family": "gemma4",
+      "params": "E4B",
+      "summary": "Best answers we measured",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "D",
+      "role": "default",
+      "weights": {
+        "repo": "unsloth/gemma-4-E4B-it-qat-GGUF",
+        "path": "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
+        "revision": "8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265",
+        "sizeBytes": 4215695776,
+        "sha256": "df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3",
+        "quant": "UD-Q4_K_XL (QAT)"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 28672,
+        "fixedBytes": 356515840,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 5242880000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "qwen3.5-9b",
+      "displayName": "Qwen3.5 9B",
+      "family": "qwen3.5",
+      "params": "9B",
+      "summary": "Best at tools and web search",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "default",
+      "weights": {
+        "repo": "unsloth/Qwen3.5-9B-GGUF",
+        "path": "Qwen3.5-9B-Q4_K_M.gguf",
+        "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+        "sizeBytes": 5680522464,
+        "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 131072,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 6920601600
+        },
+        "basis": "gguf-upper-bound"
+      }
+    },
+    {
+      "id": "gemma-4-12b-qat",
+      "displayName": "Gemma 4 12B",
+      "family": "gemma4",
+      "params": "12B",
+      "summary": "Deep answers on big phones",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/gemma-4-12B-it-qat-GGUF",
+        "path": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+        "revision": "980b060c40a8539ac159e0501a3e0f66a6365af3",
+        "sizeBytes": 6716356800,
+        "sha256": "90fd44e29e0d7cffeb0fd00dc73cfdab9ed0b0e95306ecf7821ea634c940c370",
+        "quant": "UD-Q4_K_XL (QAT)"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 65536,
+        "fixedBytes": 419430400,
+        "minMeasuredAvailableBytes": {
+          "ios": 1468006400,
+          "android": 8178892800
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "smollm3-3b",
+      "displayName": "SmolLM3 3B",
+      "family": "smollm3",
+      "params": "3B",
+      "summary": "Fully open, light and quick",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "ggml-org/SmolLM3-3B-GGUF",
+        "path": "SmolLM3-Q4_K_M.gguf",
+        "revision": "4965cb60b150737b68a0408c36aeefb65078f894",
+        "sizeBytes": 1915305312,
+        "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+        "quant": "Q4_K_M",
+        "backends": null
+      },
+      "context": {
+        "trained": 65536,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 73728,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 2726297600
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "granite-4.0-micro",
+      "displayName": "Granite 4.0 Micro",
+      "family": "granite4",
+      "params": "3B",
+      "summary": "Plain, to-the-point answers",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "ibm-granite/granite-4.0-micro-GGUF",
+        "path": "granite-4.0-micro-Q4_K_M.gguf",
+        "revision": "55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61",
+        "sizeBytes": 2099502528,
+        "sha256": "97c417dcc0534b0737c74016fb2af083cb17c3b51eaac621192d23961b7024eb",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 81920,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 3040870400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "ministral-3-3b",
+      "displayName": "Ministral 3 3B",
+      "family": "ministral3",
+      "params": "3B",
+      "summary": "Compact model from Mistral",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF",
+        "path": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+        "revision": "eb599d408350ea2bb60452cb86be7c7b2fc28227",
+        "sizeBytes": 2147023008,
+        "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8",
+        "quant": "Q4_K_M",
+        "backends": null
+      },
+      "context": {
+        "trained": 262144,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 106496,
+        "fixedBytes": 262144000,
+        "minMeasuredAvailableBytes": {
+          "ios": 1363148800,
+          "android": 3145728000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "phi-4-mini",
+      "displayName": "Phi-4 mini",
+      "family": "phi4",
+      "params": "3.8B",
+      "summary": "Good at reasoning and code",
+      "licence": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": "https://opensource.org/license/mit",
+        "openSource": true
+      },
+      "tier": "C",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+        "path": "Phi-4-mini-instruct-Q4_K_M.gguf",
+        "revision": "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+        "sizeBytes": 2491874272,
+        "sha256": "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a",
+        "quant": "Q4_K_M",
+        "backends": null
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 131072,
+        "fixedBytes": 314572800,
+        "minMeasuredAvailableBytes": {
+          "ios": 1782579200,
+          "android": 3565158400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "ministral-3-8b",
+      "displayName": "Ministral 3 8B",
+      "family": "ministral3",
+      "params": "8B",
+      "summary": "Careful writing, slower",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+        "path": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+        "revision": "0102285ad796bd99af90f58de616092e5630e970",
+        "sizeBytes": 5198911904,
+        "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
+        "quant": "Q4_K_M",
+        "backends": null
+      },
+      "context": {
+        "trained": 262144,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 139264,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 6815744000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "ministral-3-14b",
+      "displayName": "Ministral 3 14B",
+      "family": "ministral3",
+      "params": "14B",
+      "summary": "Mistral’s largest; careful, slow",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF",
+        "path": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+        "revision": "74fac473c43357d7fb2671713608183cc72496d0",
+        "sizeBytes": 8239593024,
+        "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 262144,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 163840,
+        "fixedBytes": 419430400,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 9646899200
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "granite-4.1-3b",
+      "displayName": "Granite 4.1 3B",
+      "family": "granite4",
+      "params": "3B",
+      "summary": "Clear, to-the-point answers",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "ibm-granite/granite-4.1-3b-GGUF",
+        "path": "granite-4.1-3b-Q4_K_M.gguf",
+        "revision": "ab4701481089b58a082ef63cc1cee738887293ff",
+        "sizeBytes": 2099501664,
+        "sha256": "662b0626cd58f443baea23559b469df6576a81d349649c59413b36a9fb32eb29",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 81920,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1782579200,
+          "android": 3040870400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "granite-4.1-8b",
+      "displayName": "Granite 4.1 8B",
+      "family": "granite4",
+      "params": "8B",
+      "summary": "Follows instructions closely",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "ibm-granite/granite-4.1-8b-GGUF",
+        "path": "granite-4.1-8b-Q4_K_M.gguf",
+        "revision": "865b82c2e7970d82e3731278c88c57ae7138359c",
+        "sizeBytes": 5347914400,
+        "sha256": "ed902ac9eb6adce5a90c6a08c8ea201b50e23fdc5976d1cd0362006afac5309e",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 163840,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 6710886400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "llama-3.2-1b",
+      "displayName": "Llama 3.2 1B",
+      "family": "llama3",
+      "params": "1B",
+      "summary": "Tiny and very quick",
+      "licence": {
+        "id": "Llama-3.2",
+        "name": "Llama 3.2 Community License",
+        "url": "https://www.llama.com/llama3_2/license/",
+        "openSource": false,
+        "notice": "Free to use. Services with over 700 million monthly users need a licence from Meta."
+      },
+      "tier": "A",
+      "role": "alternative",
+      "weights": {
+        "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+        "path": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+        "revision": "067b946cf014b7c697f3654f621d577a3e3afd1c",
+        "sizeBytes": 807694464,
+        "sha256": "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 4096,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 32768,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 1468006400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "llama-3.2-3b",
+      "displayName": "Llama 3.2 3B",
+      "family": "llama3",
+      "params": "3B",
+      "summary": "Friendly everyday answers",
+      "licence": {
+        "id": "Llama-3.2",
+        "name": "Llama 3.2 Community License",
+        "url": "https://www.llama.com/llama3_2/license/",
+        "openSource": false,
+        "notice": "Free to use. Services with over 700 million monthly users need a licence from Meta."
+      },
+      "tier": "B",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/Llama-3.2-3B-Instruct-GGUF",
+        "path": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+        "revision": "e7d0997e49c9cb00d88b4c1a6a16aa894b0bbc31",
+        "sizeBytes": 2019377600,
+        "sha256": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 114688,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1782579200,
+          "android": 3040870400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "llama-3.1-8b",
+      "displayName": "Llama 3.1 8B",
+      "family": "llama3",
+      "params": "8B",
+      "summary": "Broad general knowledge",
+      "licence": {
+        "id": "Llama-3.1",
+        "name": "Llama 3.1 Community License",
+        "url": "https://www.llama.com/llama3_1/license/",
+        "openSource": false,
+        "notice": "Free to use. Services with over 700 million monthly users need a licence from Meta."
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+        "path": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+        "revision": "bf5b95e96dac0462e2a09145ec66cae9a3f12067",
+        "sizeBytes": 4920739232,
+        "sha256": "7b064f5842bf9532c91456deda288a1b672397a54fa729aa665952863033557c",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 131072,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 6186598400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "deepseek-r1-qwen-1.5b",
+      "displayName": "DeepSeek R1 1.5B",
+      "family": "deepseek-r1",
+      "params": "1.5B",
+      "summary": "Small; thinks before answering",
+      "licence": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+        "openSource": true
+      },
+      "tier": "A",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+        "path": "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+        "revision": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+        "sizeBytes": 1117321312,
+        "sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": false,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 28672,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 1782579200
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "deepseek-r1-qwen-7b",
+      "displayName": "DeepSeek R1 7B",
+      "family": "deepseek-r1",
+      "params": "7B",
+      "summary": "Maths and logic, step by step",
+      "licence": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+        "openSource": true
+      },
+      "tier": "D",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF",
+        "path": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+        "revision": "097680e4eed7a83b3df6b0bb5e5134099cadf1b0",
+        "sizeBytes": 4683073248,
+        "sha256": "78272d8d32084548bd450394a560eb2d70de8232ab96a725769b1f9171235c1c",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": false,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 57344,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 5662310400
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "deepseek-r1-qwen3-8b",
+      "displayName": "DeepSeek R1 8B",
+      "family": "deepseek-r1",
+      "params": "8B",
+      "summary": "Strongest reasoning; slow",
+      "licence": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+        "openSource": true
+      },
+      "tier": "E",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+        "path": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
+        "revision": "eb48357c179d34dbf515983f798dfb8752a0f261",
+        "sizeBytes": 5027785216,
+        "sha256": "a86349a4180c4e6bb43f874c29c404fa2be3f90b15509bd6d86f697dba724ec1",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": false,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 147456,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 6396313600
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "phi-4-mini-reasoning",
+      "displayName": "Phi-4 mini Reasoning",
+      "family": "phi4",
+      "params": "3.8B",
+      "summary": "Small maths and logic model",
+      "licence": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+        "openSource": true
+      },
+      "tier": "C",
+      "role": "alternative",
+      "weights": {
+        "repo": "unsloth/Phi-4-mini-reasoning-GGUF",
+        "path": "Phi-4-mini-reasoning-Q4_K_M.gguf",
+        "revision": "6b9cfad9419cad66996ad42ebddbff9b34446479",
+        "sizeBytes": 2491875232,
+        "sha256": "81878401a2f8160473649af89560a7fc0932f3623e4f6e58143d5dcbf71d6480",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 131072,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": false,
+        "vision": false,
+        "thinking": true
+      },
+      "memory": {
+        "kvBytesPerToken": 131072,
+        "fixedBytes": 314572800,
+        "minMeasuredAvailableBytes": {
+          "ios": 1782579200,
+          "android": 3670016000
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "qwen2.5-coder-1.5b",
+      "displayName": "Qwen2.5 Coder 1.5B",
+      "family": "qwen2.5-coder",
+      "params": "1.5B",
+      "summary": "Quick code help",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "A",
+      "role": "alternative",
+      "weights": {
+        "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+        "path": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+        "sizeBytes": 1117320768,
+        "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 32768,
+        "default": 8192,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": false,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 28672,
+        "fixedBytes": 209715200,
+        "minMeasuredAvailableBytes": {
+          "ios": 1048576000,
+          "android": 1782579200
+        },
+        "basis": "estimate"
+      }
+    },
+    {
+      "id": "qwen2.5-coder-7b",
+      "displayName": "Qwen2.5 Coder 7B",
+      "family": "qwen2.5-coder",
+      "params": "7B",
+      "summary": "Writes and explains code",
+      "licence": {
+        "id": "Apache-2.0",
+        "name": "Apache License 2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "openSource": true
+      },
+      "tier": "D",
+      "role": "alternative",
+      "weights": {
+        "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+        "path": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+        "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+        "sizeBytes": 4683073536,
+        "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+        "quant": "Q4_K_M"
+      },
+      "context": {
+        "trained": 32768,
+        "default": 16384,
+        "max": 32768
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": false,
+        "thinking": false
+      },
+      "memory": {
+        "kvBytesPerToken": 57344,
+        "fixedBytes": 367001600,
+        "minMeasuredAvailableBytes": {
+          "ios": 1887436800,
+          "android": 5662310400
+        },
+        "basis": "estimate"
+      }
+    }
+  ],
+  "revoked": []
+}
