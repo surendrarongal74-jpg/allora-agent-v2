@@ -1,0 +1,238 @@
+{
+  "rulesVersion": "2026-09-24.1",
+  "ramBands": [
+    {
+      "id": "lt-4",
+      "maxBytes": 4294967296
+    },
+    {
+      "id": "4-6",
+      "maxBytes": 6442450944
+    },
+    {
+      "id": "6-8",
+      "maxBytes": 8589934592
+    },
+    {
+      "id": "8-12",
+      "maxBytes": 12884901888
+    },
+    {
+      "id": "12-plus",
+      "maxBytes": null
+    }
+  ],
+  "socModelToClass": {
+    "SM8850": "flagship",
+    "SM8750": "flagship",
+    "SM8650": "flagship",
+    "SM8635": "flagship",
+    "SM8550": "flagship",
+    "SM8475": "flagship",
+    "SM8450": "flagship",
+    "SM8350": "flagship",
+    "SM8250": "flagship",
+    "SM8150": "flagship",
+    "SM7475-AB": "mid",
+    "SM7435": "mid",
+    "SM7325": "mid",
+    "SM7250": "mid",
+    "SM7225": "mid",
+    "SM6450": "budget",
+    "SM6375": "budget",
+    "SM6225": "budget",
+    "SM4350": "budget",
+    "MT6993": "flagship",
+    "MT6991": "flagship",
+    "MT6989": "flagship",
+    "MT6985": "flagship",
+    "MT6983": "flagship",
+    "MT6896": "flagship",
+    "MT6886": "flagship",
+    "MT6877": "mid",
+    "MT6875": "mid",
+    "MT6855": "mid",
+    "MT6853": "budget",
+    "MT6833": "budget",
+    "MT6789": "budget",
+    "MT6769": "budget",
+    "s5e9945": "flagship",
+    "s5e9935": "flagship",
+    "s5e9925": "flagship",
+    "s5e9855": "mid",
+    "s5e8855": "mid",
+    "s5e8845": "mid",
+    "s5e8835": "mid",
+    "s5e8825": "mid",
+    "Tensor": "mid",
+    "Tensor G2": "mid",
+    "Tensor G3": "mid",
+    "Tensor G4": "mid",
+    "Tensor G5": "mid"
+  },
+  "hardwareToClass": {
+    "tokay": "mid",
+    "shiba": "mid",
+    "komodo": "mid",
+    "caiman": "mid",
+    "akita": "mid",
+    "mustang": "mid",
+    "blazer": "mid",
+    "husky": "mid",
+    "s5e9945": "flagship",
+    "s5e9925": "flagship",
+    "exynos2100": "flagship",
+    "exynos990": "flagship",
+    "k6991v1_64": "flagship",
+    "k6989v1_64": "flagship",
+    "k6993v1_64": "flagship",
+    "houji": "flagship",
+    "duchamp": "flagship",
+    "rothko": "flagship",
+    "canoe": "flagship",
+    "rodin": "flagship",
+    "peridot": "flagship",
+    "zircon": "flagship",
+    "crow": "flagship",
+    "oriole": "mid",
+    "cheetah": "mid",
+    "bluejay": "mid",
+    "panther": "mid",
+    "lynx": "mid",
+    "raven": "mid",
+    "barbet": "mid",
+    "tegu": "mid",
+    "s5e8835": "mid",
+    "s5e8855": "mid",
+    "s5e8845": "mid",
+    "s5e8825": "mid",
+    "a34x": "mid",
+    "marble": "mid",
+    "garnet": "mid",
+    "vayu": "mid",
+    "sweet": "mid",
+    "pipa": "mid",
+    "Spacewar": "mid",
+    "volcano": "mid",
+    "parrot": "mid",
+    "cancunf": "mid",
+    "bangkk": "mid",
+    "a32": "budget",
+    "a15": "budget",
+    "rosemary": "budget"
+  },
+  "cpuHeuristic": [
+    {
+      "match": {
+        "featuresAny": ["i8mm"]
+      },
+      "class": "flagship"
+    },
+    {
+      "match": {
+        "featuresAny": ["sve2"]
+      },
+      "class": "flagship"
+    },
+    {
+      "match": {
+        "maxFreqMhzMin": 3000
+      },
+      "class": "flagship"
+    },
+    {
+      "match": {
+        "featuresAll": ["dotprod"],
+        "maxFreqMhzMin": 2400
+      },
+      "class": "mid"
+    },
+    {
+      "match": {
+        "featuresAll": ["dotprod"]
+      },
+      "class": "mid"
+    },
+    {
+      "match": {},
+      "class": "budget"
+    }
+  ],
+  "tierMatrix": [
+    {
+      "ramBand": "lt-4",
+      "socClass": "budget",
+      "tier": "low"
+    },
+    {
+      "ramBand": "lt-4",
+      "socClass": "mid",
+      "tier": "low"
+    },
+    {
+      "ramBand": "lt-4",
+      "socClass": "flagship",
+      "tier": "low"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "budget",
+      "tier": "low"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "mid",
+      "tier": "low"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "flagship",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "budget",
+      "tier": "low"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "mid",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "flagship",
+      "tier": "high"
+    },
+    {
+      "ramBand": "8-12",
+      "socClass": "budget",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "8-12",
+      "socClass": "mid",
+      "tier": "high"
+    },
+    {
+      "ramBand": "8-12",
+      "socClass": "flagship",
+      "tier": "flagship"
+    },
+    {
+      "ramBand": "12-plus",
+      "socClass": "budget",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "12-plus",
+      "socClass": "mid",
+      "tier": "high"
+    },
+    {
+      "ramBand": "12-plus",
+      "socClass": "flagship",
+      "tier": "flagship"
+    }
+  ]
+}

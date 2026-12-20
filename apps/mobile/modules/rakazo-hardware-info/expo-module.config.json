@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["com.rakazo.hardwareinfo.RakazoHardwareInfoModule"]
+  },
+  "apple": {
+    "modules": ["RakazoHardwareInfoModule"]
+  }
+}
