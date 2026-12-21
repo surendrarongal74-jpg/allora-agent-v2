@@ -18,6 +18,13 @@ type NativeHardwareReading = {
 
 type NativeHardwareInfo = { read(): Promise<NativeHardwareReading> };
 
+const HARDWARE_MODULE = "RakazoHardwareInfo";
+
+/** Whether this build can run local models at all. Cheap and synchronous, for showing the entry point. */
+export function canRunLocalModels(): boolean {
+  return requireOptionalNativeModule(HARDWARE_MODULE) !== null;
+}
+
 /** Used when the RAM read fails. It is below every class's needs, so the phone gets the smallest class. */
 const RAM_FLOOR_BYTES = 1024 ** 3;
 
@@ -26,7 +33,7 @@ const RAM_FLOOR_BYTES = 1024 ** 3;
  * where the hardware module is not built in (web, Expo Go), where local AI cannot run anyway.
  */
 export async function readDeviceSnapshot(
-  native = requireOptionalNativeModule<NativeHardwareInfo>("RakazoHardwareInfo"),
+  native = requireOptionalNativeModule<NativeHardwareInfo>(HARDWARE_MODULE),
 ): Promise<DeviceSnapshot | null> {
   if (!native) return null;
   const reading = await native.read();

@@ -80,6 +80,7 @@ export class LocalModelEngine {
   private loaded: Loaded | null = null;
   private answering = false;
   private inFront = true;
+  private changes = 0;
 
   constructor(private readonly options: LocalModelEngineOptions) {
     this.journal = new LoadJournal(options.store);
@@ -92,6 +93,11 @@ export class LocalModelEngine {
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** Grows with every state change, so a screen can tell when to redraw. */
+  get revision(): number {
+    return this.changes;
   }
 
   history(): SelectionHistory {
@@ -364,6 +370,7 @@ export class LocalModelEngine {
     const after = transition(before, event);
     if (after === before) return;
     this.states.set(modelId, after);
+    this.changes += 1;
     for (const listener of this.listeners) listener();
   }
 }

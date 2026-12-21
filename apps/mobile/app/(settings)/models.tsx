@@ -24,12 +24,14 @@ import type {
 } from "../../components/models/model-role-settings";
 import { ModelRoleSettings } from "../../components/models/model-role-settings";
 import { FreeModelUsage } from "../../components/settings/free-model-usage";
+import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
 import { SpaceBotsModel } from "../../components/settings/space-bots-model";
 import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
+import { canRunLocalModels } from "../../lib/local-ai/device/read-device-snapshot";
 import type { ModelConnectionRequest } from "../../lib/models/model-connection-request";
 import {
   closeModelConnection,
@@ -376,6 +378,18 @@ export default function Models() {
                   )
                 }
               />
+            ) : null}
+            {/* Models on the phone belong to the device, not to an account or a Space. */}
+            {target.scope === "account" && canRunLocalModels() ? (
+              <SettingsGroup>
+                <SettingsRow
+                  key="on-this-phone"
+                  accessibilityRole="button"
+                  chevron="right"
+                  title={t`On this phone`}
+                  onPress={() => router.push("/on-this-phone")}
+                />
+              </SettingsGroup>
             ) : null}
           </>
         ) : null}
