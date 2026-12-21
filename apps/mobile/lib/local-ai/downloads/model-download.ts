@@ -15,6 +15,11 @@ export function modelWeightsPath(model: CatalogModel): string {
   return `${modelDirectory(model.id).uri.replace(/\/$/, "")}/${localFileName(model.weights)}`;
 }
 
+/** Whether the model's weights are on the phone. A file at that path is only ever a verified one. */
+export async function isModelInstalled(model: CatalogModel): Promise<boolean> {
+  return (await expoDownloadIo.size(modelWeightsPath(model))) === model.weights.sizeBytes;
+}
+
 /** Bytes of the model already on the phone, complete or partial. */
 export function modelBytesOnDisk(model: CatalogModel): Promise<number> {
   return downloadedBytes(expoDownloadIo, modelWeightsPath(model));
@@ -52,3 +57,20 @@ export function removeModelFiles(modelId: string): void {
   const directory = modelDirectory(modelId);
   if (directory.exists) directory.delete();
 }
+
+/** The model files the engine works with; tests give it their own. */
+export type ModelFiles = {
+  isInstalled(model: CatalogModel): Promise<boolean>;
+  bytesOnDisk(model: CatalogModel): Promise<number>;
+  weightsPath(model: CatalogModel): string;
+  download(model: CatalogModel, options: ModelDownloadOptions): Promise<string>;
+  remove(modelId: string): void;
+};
+
+export const phoneModelFiles: ModelFiles = {
+  isInstalled: isModelInstalled,
+  bytesOnDisk: modelBytesOnDisk,
+  weightsPath: modelWeightsPath,
+  download: downloadModel,
+  remove: removeModelFiles,
+};

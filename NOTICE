@@ -46,4 +46,8 @@ https://github.com/a-ghorbani/pocketpal-ai, Copyright (c) 2024 Asghar
 Ghorbani, used under the MIT License (chip-rules.android.json and
 chip-rules.ios.json), and ports the Android memory floor of Off Grid,
 https://github.com/off-grid-ai/OGAM, Copyright (c) Mohammed Ali Chherawalla,
-used under the MIT License. The MIT License text is reproduced above.
+used under the MIT License. The model state machine, load fallback chain and
+crash journal (apps/mobile/lib/local-ai/engine and
+apps/mobile/lib/local-ai/policy/init-chain.ts) are adapted from AntiChat in the
+same way; the load chain's control flow and GPU layer sizing port Off Grid's
+llmHelpers.ts and llmDeviceLimits.ts. The MIT License text is reproduced above.
