@@ -1,11 +1,14 @@
 import * as Application from "expo-application";
 import { Directory, Paths } from "expo-file-system";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { bundledCatalog } from "../catalog/bundled-catalog";
 import { getModel } from "../catalog/catalog-lookup";
 import type { Catalog } from "../catalog/catalog-types";
 import { classifyDevice } from "../device/classify-device";
 import type { DeviceProfile } from "../device/device-types";
+import { watchMemoryPressure } from "../device/memory-pressure";
 import { readDeviceSnapshot } from "../device/read-device-snapshot";
+import { openExpoModelFile } from "../downloads/expo-model-file";
 import { phoneModelFiles } from "../downloads/model-download";
 import { readNetworkStatus } from "../downloads/network-status";
 import type { DownloadDecision } from "../policy/download-policy";
@@ -41,6 +44,8 @@ export async function openPhoneModels(): Promise<PhoneModels | null> {
     store: fileLocalStore,
     files: phoneModelFiles,
     runtime: loadLocalModelRuntime,
+    openFile: openExpoModelFile,
+    readSnapshot: readDeviceSnapshot,
     network: readNetworkStatus,
     runtimeVersion: [
       Application.nativeApplicationVersion,
@@ -50,6 +55,10 @@ export async function openPhoneModels(): Promise<PhoneModels | null> {
     ].join("/"),
   });
   const recovery = await engine.start();
+  // The engine lives as long as the app, so this listener does too.
+  watchMemoryPressure(
+    () => void bestEffort("free the local model for memory", engine.releaseForMemory()),
+  );
   return {
     engine,
     catalog,
