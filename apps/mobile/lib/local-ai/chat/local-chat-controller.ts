@@ -3,6 +3,7 @@ import type { DeviceProfile } from "../device/device-types";
 import type { LocalModelEngine } from "../engine/model-engine";
 import { isInstalled } from "../engine/model-state";
 import type { NetworkStatus } from "../policy/download-policy";
+import type { RecordGeneration } from "../release/metrics";
 import type { Conversation, ConversationStore } from "./conversation-store";
 import { newConversation } from "./conversation-store";
 import type { ExecutionMode } from "./execution-mode";
@@ -45,7 +46,8 @@ type Choice<T extends string> = {
 type ControllerEngine = Pick<
   LocalModelEngine,
   "stateOf" | "load" | "unload" | "generate" | "loadedModelId"
->;
+> &
+  Partial<Pick<LocalModelEngine, "inForeground">>;
 
 export type LocalChatControllerOptions = {
   engine: ControllerEngine;
@@ -56,6 +58,8 @@ export type LocalChatControllerOptions = {
   model: Choice<string>;
   network: () => Promise<NetworkStatus>;
   now?: () => number;
+  /** Receives how each local answer performed; it stays on the phone. */
+  recordGeneration?: RecordGeneration;
 };
 
 /** Sends one message, without any history, to the cloud chat. */
@@ -129,8 +133,16 @@ export class LocalChatController {
     if (this.view.conversationId === conversationId && this.session) return;
     this.stop();
     this.waiting = null;
-    const { engine, catalog, profile, store, now } = this.options;
-    this.session = new LocalChatSession({ engine, catalog, profile, store, conversationId, now });
+    const { engine, catalog, profile, store, now, recordGeneration } = this.options;
+    this.session = new LocalChatSession({
+      engine,
+      catalog,
+      profile,
+      store,
+      conversationId,
+      now,
+      recordGeneration,
+    });
     this.update({
       conversationId,
       messages: [],

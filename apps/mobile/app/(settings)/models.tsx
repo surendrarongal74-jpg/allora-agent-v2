@@ -32,6 +32,7 @@ import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { canRunLocalModels } from "../../lib/local-ai/device/read-device-snapshot";
+import { localAiEnabled } from "../../lib/local-ai/release/feature-flag";
 import type { ModelConnectionRequest } from "../../lib/models/model-connection-request";
 import {
   closeModelConnection,
@@ -380,7 +381,7 @@ export default function Models() {
               />
             ) : null}
             {/* Models on the phone belong to the device, not to an account or a Space. */}
-            {target.scope === "account" && canRunLocalModels() ? (
+            {target.scope === "account" && localAiEnabled() && canRunLocalModels() ? (
               <SettingsGroup>
                 <SettingsRow
                   key="on-this-phone"

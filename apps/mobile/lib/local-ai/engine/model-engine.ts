@@ -298,10 +298,16 @@ export class LocalModelEngine {
     }
   }
 
+  /** The app is in front, as last told by `setForeground`. */
+  get inForeground(): boolean {
+    return this.inFront;
+  }
+
   /**
    * The app came to the front or left it. Being closed in the background (swiped away, or memory
    * reclaimed by the OS) is not a crash, so an answer is only marked while the app is in front.
    */
+
   async setForeground(inFront: boolean): Promise<void> {
     this.inFront = inFront;
     if (inFront) await this.markAnswer();

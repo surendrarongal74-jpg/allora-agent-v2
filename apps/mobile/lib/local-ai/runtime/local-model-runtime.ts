@@ -24,6 +24,8 @@ export type LocalGenerateResult = {
   text: string;
   /** The request's signal stopped it before the model finished. */
   stopped: boolean;
+  /** Token counts, when the runtime reports them. */
+  usage?: { promptTokens: number; completionTokens: number };
 };
 
 export interface LocalModelRuntime {
