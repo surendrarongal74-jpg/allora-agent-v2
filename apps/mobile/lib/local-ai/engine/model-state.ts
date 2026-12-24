@@ -24,7 +24,9 @@ export type FailureReason =
   | "checksum_mismatch"
   | "out_of_memory"
   | "load_failed"
-  | "file_missing";
+  | "file_missing"
+  /** The file on disk is not a model the runtime can read. */
+  | "invalid_file";
 
 export type LoadedInfo = {
   /** The setting that worked; anything after the first planned one is a fallback. */
@@ -72,7 +74,7 @@ export type ModelEvent =
   | { type: "LOAD_SUCCEEDED"; info: LoadedInfo }
   | {
       type: "LOAD_FAILED";
-      reason: "out_of_memory" | "load_failed" | "file_missing";
+      reason: "out_of_memory" | "load_failed" | "file_missing" | "invalid_file";
       detail?: string;
     }
   | { type: "UNLOADED" }
@@ -188,9 +190,9 @@ export function transition(state: ModelState, event: ModelEvent): ModelState {
             status: "failed",
             reason: event.reason,
             stage: "load",
-            retryable: event.reason !== "file_missing",
-            // A missing file has to be downloaded again.
-            resumeTo: event.reason === "file_missing" ? "not_installed" : "installed",
+            retryable: !needsDownload(event.reason),
+            // A missing or unreadable file has to be downloaded again.
+            resumeTo: needsDownload(event.reason) ? "not_installed" : "installed",
             detail: event.detail,
           }
         : state;
@@ -212,6 +214,9 @@ export function transition(state: ModelState, event: ModelEvent): ModelState {
         : state;
   }
 }
+
+const needsDownload = (reason: FailureReason): boolean =>
+  reason === "file_missing" || reason === "invalid_file";
 
 /** The model's verified weights are on the phone. */
 export const isInstalled = (state: ModelState): boolean =>

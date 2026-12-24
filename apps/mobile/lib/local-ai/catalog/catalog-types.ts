@@ -47,6 +47,8 @@ export const catalogModelSchema = z.object({
   weights: catalogFileSchema,
   context: z.object({ trained: tokens, default: tokens, max: tokens }),
   capabilities: z.object({ tools: z.boolean(), vision: z.boolean(), thinking: z.boolean() }),
+  /** Languages the model's card states it supports, as BCP 47 tags. Absent when the card names none. */
+  languages: z.array(z.string().min(1)).optional(),
   memory: z.object({
     /** Key/value cache cost of one context token. */
     kvBytesPerToken: bytes,

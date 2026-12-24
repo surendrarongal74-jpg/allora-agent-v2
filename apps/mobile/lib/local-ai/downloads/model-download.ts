@@ -1,4 +1,4 @@
-import { Directory, Paths } from "expo-file-system";
+import { Directory, File, FileMode, Paths } from "expo-file-system";
 import { fileUrl, localFileName } from "../catalog/catalog-lookup";
 import type { CatalogModel } from "../catalog/catalog-types";
 import type { NetworkStatus } from "../policy/download-policy";
@@ -52,6 +52,16 @@ export async function downloadModel(
   return destination;
 }
 
+/** The first `length` bytes of the model's weights, or fewer when the file is shorter. */
+export async function readModelHeader(model: CatalogModel, length: number): Promise<Uint8Array> {
+  const handle = new File(modelWeightsPath(model)).open(FileMode.ReadOnly);
+  try {
+    return await handle.readBytes(length);
+  } finally {
+    handle.close();
+  }
+}
+
 /** Deletes the model's files, finished and partial. */
 export function removeModelFiles(modelId: string): void {
   const directory = modelDirectory(modelId);
@@ -63,6 +73,7 @@ export type ModelFiles = {
   isInstalled(model: CatalogModel): Promise<boolean>;
   bytesOnDisk(model: CatalogModel): Promise<number>;
   weightsPath(model: CatalogModel): string;
+  readHeader(model: CatalogModel, length: number): Promise<Uint8Array>;
   download(model: CatalogModel, options: ModelDownloadOptions): Promise<string>;
   remove(modelId: string): void;
 };
@@ -71,6 +82,7 @@ export const phoneModelFiles: ModelFiles = {
   isInstalled: isModelInstalled,
   bytesOnDisk: modelBytesOnDisk,
   weightsPath: modelWeightsPath,
+  readHeader: readModelHeader,
   download: downloadModel,
   remove: removeModelFiles,
 };

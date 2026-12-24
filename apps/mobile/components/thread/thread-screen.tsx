@@ -33,6 +33,8 @@ import { useUiLocale } from "../../lib/i18n/i18n";
 import { readableGutters } from "../../lib/layout/adaptive-layout";
 import { useContentBottomInset } from "../../lib/layout/content-bottom-inset";
 import { useSplitView } from "../../lib/layout/split-view";
+import type { SendToCloud } from "../../lib/local-ai/chat/local-chat-controller";
+import { useLocalThread } from "../../lib/local-ai/chat/use-local-thread";
 import { useThemedStyles } from "../../lib/native/native";
 import { NewestPageCards } from "../../lib/pages/page-card";
 import { useChatOnScreen } from "../../lib/pages/page-card-detail";
@@ -230,7 +232,16 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const feedback = useThreadFeedback(threadKey, newClientId, echoed);
   const { error, setError } = feedback;
   const [selectableText, setSelectableText] = useState<string | null>(null);
-  const transcript = useThreadTranscript(snap?.messages, inGroup);
+  // Local and Hybrid chats are answered on this phone; group and read-only chats stay in the cloud.
+  const cloudSend = useRef<SendToCloud>(async () => undefined);
+  const sendToCloud = useCallback<SendToCloud>((text) => cloudSend.current(text), []);
+  const local = useLocalThread({
+    userId,
+    botId,
+    enabled: !inGroup && !readOnly,
+    sendToCloud,
+  });
+  const transcript = useThreadTranscript(local ? local.messages : snap?.messages, inGroup);
   const { reactionView, peerTranscript, setExpandedPeerMarkers } = transcript;
   const visibleMessages = transcript.visibleMessages;
   const selection = useThreadSelection({ threadKey, focused, messages: visibleMessages });
@@ -417,6 +428,15 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   });
   const { replyTarget, setReplyTarget, replyQuote, setReplyQuote, quoteTarget, setQuoteTarget } =
     composer;
+  // In Hybrid, a message the user let leave the phone goes out the way every cloud message does.
+  cloudSend.current = (text) => composer.send(text);
+  const sendOnPhone = async () => {
+    const submitted = composer.composerRef.current?.snapshot();
+    const text = submitted?.promptText.trim();
+    if (!local || !text) return;
+    composer.composerRef.current?.reset();
+    local.send(text);
+  };
   // A reply tapped on one of this chat's pages, full screen, lands in the composer unsent.
   useFocusEffect(composer.receivePageReply);
   useIncomingShareImport({
@@ -544,25 +564,37 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   });
 
   const workingBots =
-    !inGroup && titleBot && isRunWorking(currentBotStatus) && !hasLiveProgress
-      ? [
-          {
-            id: titleBot.id,
-            name: titleBot.name,
-            color: titleBot.color,
-            avatarSet: titleBot.avatarSet,
-            status: currentBotStatus,
-          },
-        ]
-      : inGroup
-        ? workingGroupBots.map((bot) => ({
-            id: bot.botId,
-            name: bot.name,
-            color: bot.color,
-            avatarSet: bot.avatarSet,
-            status: bot.status,
-          }))
-        : [];
+    local && titleBot
+      ? local.thinking
+        ? [
+            {
+              id: titleBot.id,
+              name: titleBot.name,
+              color: titleBot.color,
+              avatarSet: titleBot.avatarSet,
+              status: "running",
+            },
+          ]
+        : []
+      : !inGroup && titleBot && isRunWorking(currentBotStatus) && !hasLiveProgress
+        ? [
+            {
+              id: titleBot.id,
+              name: titleBot.name,
+              color: titleBot.color,
+              avatarSet: titleBot.avatarSet,
+              status: currentBotStatus,
+            },
+          ]
+        : inGroup
+          ? workingGroupBots.map((bot) => ({
+              id: bot.botId,
+              name: bot.name,
+              color: bot.color,
+              avatarSet: bot.avatarSet,
+              status: bot.status,
+            }))
+          : [];
   // Once the bot opens a page this run, its live view stays until the run ends.
   const botRunning = !inGroup && Boolean(botId) && isRunWorking(currentBotStatus);
   const [watchingPage, setWatchingPage] = useState(false);
@@ -582,7 +614,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
         }))}
         atBottom={!scroll.state.detached}
         label={
-          activityLine ??
+          (local ? null : activityLine) ??
           (workingRoutine ? t`Running ${ph({ name: workingRoutine })}…` : t`Thinking…`)
         }
       />
@@ -610,7 +642,9 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
 
   // Fetch failures stay visible at either paging edge; provider recovery belongs to the live end.
   const visibleRunError = liveEndRunError(normalizedRunError, scroll.pinnedNewerCursor);
-  const errorNotice = (
+  const errorNotice = local?.error ? (
+    <ThreadErrorNotice error={null} summary={local.error.text} action={local.error.action} />
+  ) : (
     <ThreadErrorNotice
       error={null}
       summary={visibleRunError?.summary ?? null}
@@ -732,11 +766,12 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
               styles={styles}
               attachActions={attachments.attachActions}
               attachFrom={attachments.attachFrom}
-              send={composer.send}
+              send={local ? sendOnPhone : composer.send}
               startVoiceCall={startVoiceCall}
               onSlashAction={composer.runSlashAction}
               onEmptied={composer.composerEmptied}
               model={composerModel}
+              stop={local?.generating ? local.stop : undefined}
             />
           </ThreadComposerDock>
         </View>

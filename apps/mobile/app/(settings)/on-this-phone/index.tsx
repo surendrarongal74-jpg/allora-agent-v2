@@ -61,6 +61,7 @@ export default function OnThisPhone() {
           case "storage_full":
             return t`Not enough space`;
           case "checksum_mismatch":
+          case "invalid_file":
             return t`Download damaged`;
           case "out_of_memory":
             return t`Not enough memory`;

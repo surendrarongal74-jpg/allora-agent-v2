@@ -56,6 +56,8 @@ export type LoadOutcome =
   | { kind: "not_installed"; status: ModelStatus };
 
 const DEMOTED = "demoted";
+/** Every weights file the runtime reads starts with these four ASCII bytes: "GGUF". */
+const MODEL_MAGIC = [0x47, 0x47, 0x55, 0x46];
 const demotedSchema = z.record(
   z.string(),
   z.enum(["too_slow", "low_memory", "load_failed", "crashed", "storage"]),
@@ -219,6 +221,10 @@ export class LocalModelEngine {
       this.dispatch(modelId, { type: "LOAD_FAILED", reason: "file_missing" });
       return { kind: "failed", reason: "file_missing" };
     }
+    if (!(await this.hasModelHeader(model))) {
+      this.dispatch(modelId, { type: "LOAD_FAILED", reason: "invalid_file" });
+      return { kind: "failed", reason: "invalid_file" };
+    }
     if (this.loaded) await this.unload();
 
     this.dispatch(modelId, { type: "LOAD_STARTED" });
@@ -306,6 +312,11 @@ export class LocalModelEngine {
     if (this.answering && this.inFront && this.loaded) {
       await this.journal.begin(this.loaded.modelId, this.loaded.attempt);
     }
+  }
+
+  private async hasModelHeader(model: CatalogModel): Promise<boolean> {
+    const header = await this.options.files.readHeader(model, MODEL_MAGIC.length);
+    return MODEL_MAGIC.every((byte, index) => header[index] === byte);
   }
 
   private choiceFor(modelId: string): Pick<ModelChoice, "model" | "contextSize"> {

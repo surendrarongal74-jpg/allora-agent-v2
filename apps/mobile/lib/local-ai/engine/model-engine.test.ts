@@ -14,9 +14,12 @@ import type { ModelStatus } from "./model-state";
 /** The 8 GB Android phone's model, loaded at its class context of 8192 tokens. */
 const MODEL = "gemma-4-e2b-qat";
 
-function fakeFiles(installed: string[] = []): ModelFiles {
+const MODEL_HEADER = new Uint8Array([0x47, 0x47, 0x55, 0x46, 3, 0, 0, 0]);
+
+function fakeFiles(installed: string[] = [], header = MODEL_HEADER): ModelFiles {
   const onDisk = new Set(installed);
   return {
+    readHeader: async (_model, length) => header.slice(0, length),
     isInstalled: async (model) => onDisk.has(model.id),
     bytesOnDisk: async (model) => (onDisk.has(model.id) ? model.weights.sizeBytes : 0),
     weightsPath: (model) => `file:///models/${model.id}`,
@@ -203,5 +206,23 @@ describe("LocalModelEngine crash recovery", () => {
     answer.resolve({ text: "hi", stopped: false });
     await answering;
     expect(store.values.has("load-pending")).toBe(false);
+  });
+
+  it("refuses a file that is not a model without handing it to the runtime", async () => {
+    const runtime = fakeRuntime();
+    const models = engine({
+      files: fakeFiles([MODEL], new TextEncoder().encode("<html>")),
+      runtime,
+    });
+    await models.start();
+    expect(await models.load(MODEL)).toEqual({ kind: "failed", reason: "invalid_file" });
+    expect(models.stateOf(MODEL)).toMatchObject({ resumeTo: "not_installed", retryable: false });
+    expect(runtime.load).not.toHaveBeenCalled();
+  });
+
+  it("loads a file that starts with the model header", async () => {
+    const models = engine();
+    await models.start();
+    expect(await models.load(MODEL)).toMatchObject({ kind: "loaded" });
   });
 });

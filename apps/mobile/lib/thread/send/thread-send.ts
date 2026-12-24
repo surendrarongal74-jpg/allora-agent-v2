@@ -32,7 +32,7 @@ import { answerThreadMessage } from "../thread-answer";
 import type { ThreadHistory } from "../thread-history";
 import { previewMessageText } from "../thread-message-text";
 import type { useThreadAttachments } from "./thread-attachments";
-import type { SendAttempt, useThreadFeedback } from "./thread-feedback";
+import type { ComposerSnapshot, SendAttempt, useThreadFeedback } from "./thread-feedback";
 import { subscribeDelivered } from "./thread-feedback";
 import { prepareUnsentSends } from "./unsent-sends";
 
@@ -141,15 +141,25 @@ export function useThreadSend({
     scroll.follow(scroll.behavior.current.onOwnSend());
   }
 
-  async function send() {
+  /**
+   * Sends the composer's message. With `text`, sends only that text instead, leaving the composer
+   * as it is: a chat answered on the phone hands the cloud one message this way.
+   */
+  async function send(text?: string) {
     if (readOnly || importingShare.current) return;
     const initialBotTarget = botId;
     const initialGroupTarget = groupId;
     if ((!initialBotTarget && !initialGroupTarget) || preparingSend.current) return;
     const originThreadKey = initialGroupTarget ?? initialBotTarget;
-    const submitted = composerRef.current?.snapshot();
+    const fixed = text !== undefined;
+    const submitted: ComposerSnapshot | undefined = fixed
+      ? { promptText: text, mentions: [], skill: null, replyQuote: null, attachmentIds: [] }
+      : composerRef.current?.snapshot();
     if (!submitted) return;
-    const attachments = attachmentsForThread(pendingAttachments, originThreadKey);
+    // A fixed text answers nothing on screen: the composer's reply stays with the composer.
+    const reply = fixed ? null : replyTarget;
+    const quote = fixed ? null : replyQuote;
+    const attachments = fixed ? [] : attachmentsForThread(pendingAttachments, originThreadKey);
     const plan = resolveComposerSendPlan({
       text: submitted.promptText,
       mentions: submitted.mentions,
@@ -176,7 +186,7 @@ export function useThreadSend({
     }
     if (
       !isCurrentTarget(initialBotTarget, initialGroupTarget) ||
-      JSON.stringify(submitted) !== JSON.stringify(composerRef.current?.snapshot())
+      (!fixed && JSON.stringify(submitted) !== JSON.stringify(composerRef.current?.snapshot()))
     )
       return;
     const reroutedToGroup = Boolean(
@@ -188,7 +198,7 @@ export function useThreadSend({
     const messages = history.snapRef.current?.messages ?? [];
     const fromPage =
       plan.shouldSend && !reroutedToGroup
-        ? pageReply(plan.trimmed, messages, replyPage.current, replyTarget?.id)
+        ? pageReply(plan.trimmed, messages, fixed ? null : replyPage.current, reply?.id)
         : { text: plan.trimmed };
     if (plan.shouldSend && !messageTextFits(fromPage.text)) {
       const limit = new Intl.NumberFormat(dateLocaleForUi()).format(THREAD_MESSAGE_TEXT_MAX_LENGTH);
@@ -203,29 +213,31 @@ export function useThreadSend({
         displayText: fromPage.text === plan.trimmed ? submitted.promptText : fromPage.text,
         replyPreview: pageCard
           ? previewMessageText(pageCard)
-          : (replyQuote ?? (replyTarget ? previewMessageText(replyTarget) : null)),
+          : (quote ?? (reply ? previewMessageText(reply) : null)),
         initialBotTarget,
         botTarget,
         groupTarget,
         reroutedToGroup,
         plan: { ...plan, trimmed: fromPage.text },
         attachments,
-        replyTargetId: pageCard?.id ?? replyTarget?.id,
-        replyQuote: pageCard ? null : replyQuote,
+        replyTargetId: pageCard?.id ?? reply?.id,
+        replyQuote: pageCard ? null : quote,
         fromPage: pageCard ? true : undefined,
       });
     } catch (error) {
       Alert.alert(t`Failed to send message`, errorText(error));
       return;
     }
-    composerRef.current?.reset();
-    setPendingAttachments((current) =>
-      current.filter((attachment) => !submitted.attachmentIds.includes(attachment.id)),
-    );
-    setReplyTarget(null);
-    setReplyQuote(null);
-    replyPage.current = null;
-    setAttachmentNotice(null);
+    if (!fixed) {
+      composerRef.current?.reset();
+      setPendingAttachments((current) =>
+        current.filter((attachment) => !submitted.attachmentIds.includes(attachment.id)),
+      );
+      setReplyTarget(null);
+      setReplyQuote(null);
+      replyPage.current = null;
+      setAttachmentNotice(null);
+    }
     followOwnSend();
     await deliver(attempt);
   }
