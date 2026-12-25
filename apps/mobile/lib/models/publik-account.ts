@@ -30,7 +30,13 @@ type PublikWallet = {
   embed_url?: unknown;
   account?: { handle?: unknown } | null;
   plan?: { kind?: unknown; label?: unknown } | null;
+  week?: { used_micros?: unknown; budget_micros?: unknown; resets_at?: unknown } | null;
+  starter?: { remaining_micros?: unknown; expires_at?: unknown } | null;
   balance_micros?: unknown;
+  used_percent?: unknown;
+  remaining_percent?: unknown;
+  resets_at?: unknown;
+  ai_providers?: unknown;
   top_up_url?: unknown;
 };
 
@@ -284,5 +290,35 @@ export async function connectPublikAccount(
   );
 
   // The server has now encrypted and saved the credential for this ALLORA user.
+  // Keep a device-protected copy for the account usage and expiry panel.
+  await SecureStore.setItemAsync(secureKey(userId, "connected"), pending.key).catch(() => undefined);
   await SecureStore.deleteItemAsync(secureKey(userId, "pending")).catch(() => undefined);
+}
+
+
+/** Read wallet state without exposing the key to UI components. */
+export async function readPublikWalletForUser(userId: string): Promise<PublikWallet | null> {
+  if (!userId.trim()) return null;
+  const key = await SecureStore.getItemAsync(secureKey(userId, "connected")).catch(() => null);
+  if (!key) return null;
+  return readWallet(key);
+}
+
+/** Remove the local publik key copy; the server connection is managed separately. */
+export async function clearPublikAccountKey(userId: string): Promise<void> {
+  await Promise.all([
+    SecureStore.deleteItemAsync(secureKey(userId, "connected")).catch(() => undefined),
+    SecureStore.deleteItemAsync(secureKey(userId, "pending")).catch(() => undefined),
+  ]);
+}
+
+/** Only allow top-up links that remain on publik's HTTPS origin. */
+export function safePublikTopUpUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.origin === PUBLIK_ORIGIN ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
