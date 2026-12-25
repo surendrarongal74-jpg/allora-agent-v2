@@ -19,6 +19,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MediaModelSettings } from "../../components/models/media-model-settings";
 import { ModelProviders } from "../../components/models/model-providers";
 import { PublikAccountStatus } from "../../components/models/publik-account-status";
+import { PublikSignInHost } from "../../components/models/publik-sign-in";
 import type {
   ConnectableProvider,
   ModelConnectIntent,
@@ -31,7 +32,6 @@ import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import { clearPublikAccountKey, connectPublikAccount } from "../../lib/models/publik-account";
-import { PublikSignInHost } from "../../components/models/publik-sign-in";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { canRunLocalModels } from "../../lib/local-ai/device/read-device-snapshot";
