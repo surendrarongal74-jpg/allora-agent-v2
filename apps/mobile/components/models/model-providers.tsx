@@ -20,6 +20,8 @@ export function ModelProviders({
   onAdd,
   onRename,
   onDisconnect,
+  onConnectPublik,
+  publikConnecting = false,
 }: {
   catalog: ModelCatalogEntry[];
   credentials: ModelCredential[];
@@ -27,6 +29,8 @@ export function ModelProviders({
   onAdd: () => void;
   onRename: (credential: ModelCredential, label: string) => void;
   onDisconnect: (credential: ModelCredential) => void;
+  onConnectPublik?: () => void;
+  publikConnecting?: boolean;
 }) {
   const { t } = useLingui();
   const confirmModelDisconnect = useConfirmModelDisconnect();
@@ -115,6 +119,15 @@ export function ModelProviders({
         );
       })}
       <SettingsRow key="add" title={t`Add provider`} onPress={onAdd} />
+      {onConnectPublik ? (
+        <SettingsRow
+          key="publik"
+          title={t`Sign in with publik`}
+          detail={publikConnecting ? t`Connecting…` : t`Connect your publik account`}
+          chevron="right"
+          onPress={onConnectPublik}
+        />
+      ) : null}
     </SettingsGroup>
   );
 }
