@@ -404,6 +404,7 @@ export default function Models() {
                         me?.userId
                       ) {
                         await clearPublikAccountKey(me.userId);
+                        setPublikRefresh((value) => value + 1);
                       }
                     },
                     t`Could not disconnect this provider`,
