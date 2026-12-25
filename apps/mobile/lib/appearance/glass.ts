@@ -1,94 +1,81 @@
 import type { ColorTokens, ResolvedAppearance } from "@rakazo/ui-tokens";
-import { webTokensForAppearance } from "@rakazo/ui-tokens";
 import { Platform } from "react-native";
 
-/**
- * The mobile surface theme, matched to the ALLORA web app: the same neutral palette the web
- * reads from tokens.css (near-black #0A0A0A by night, white by day), flat filled surfaces,
- * hairline borders and soft "floating" controls. The module keeps its glass-era names so every
- * caller keeps working; the values are the web ones.
- */
-function webSurfaces(appearance: ResolvedAppearance): Partial<ColorTokens> {
-  const web = webTokensForAppearance(appearance);
-  return {
-    // The web's floating controls are tinted with the card colour in dark and the page in light
-    // (`--glass-tint` in packages/ui-web/src/styles.css).
-    glassFill: appearance === "dark" ? web.card : web.background,
-    glassStroke: web.border,
-  };
-}
+/** ALLORA 2.0 glass palette: midnight navy, cool blue glass and readable contrast. */
+const lightGlass = {
+  background: "#EAF0FF",
+  card: "rgba(255, 255, 255, 0.72)",
+  muted: "rgba(255, 255, 255, 0.78)",
+  glassFill: "rgba(247, 250, 255, 0.82)",
+  glassStroke: "rgba(255, 255, 255, 0.94)",
+  border: "rgba(35, 58, 104, 0.13)",
+  chatUser: "rgba(184, 58, 10, 0.95)",
+  chatUserForeground: "#FFFFFF",
+} as const satisfies Partial<ColorTokens>;
 
-/** Web palette for the appearance, with the slots mobile alone reads filled from the web ones. */
+const darkGlass = {
+  background: "#17264F",
+  card: "rgba(34, 50, 88, 0.78)",
+  muted: "rgba(255, 255, 255, 0.085)",
+  glassFill: "rgba(31, 46, 82, 0.76)",
+  glassStroke: "rgba(222, 231, 255, 0.18)",
+  border: "rgba(222, 231, 255, 0.11)",
+  chatUser: "rgba(184, 58, 10, 0.94)",
+  chatUserForeground: "#FFFFFF",
+} as const satisfies Partial<ColorTokens>;
+
 export function withGlass(tokens: ColorTokens, appearance: ResolvedAppearance): ColorTokens {
-  const { primaryHover: _hover, primaryDisabled: _disabled, ...web } =
-    webTokensForAppearance(appearance);
-  return { ...tokens, ...web, ...webSurfaces(appearance) };
+  return { ...tokens, ...(appearance === "dark" ? darkGlass : lightGlass) };
 }
 
-/**
- * The primary action fill (send, call, take over), as the web's default button draws it:
- * the ink colour with the page colour on top. Read at render, so it follows the appearance.
- */
+/** Brand orange belongs to the mascot; teal is reserved for live/active accents. */
 export const glassBrand = {
-  get fill() {
-    return currentWebTokens().primary;
-  },
-  get foreground() {
-    return currentWebTokens().primaryForeground;
-  },
-  /** The pulsing live dot and other small accents that carry no text. */
-  get accent() {
-    return currentWebTokens().statusWorking;
-  },
-};
+  fill: "#B83A0A",
+  foreground: "#FFFFFF",
+  accent: "#20C5B1",
+} as const;
 
-// appearance.ts registers its resolver here, so this module stays free of an import cycle.
-let currentAppearance: () => ResolvedAppearance = () => "dark";
-
-export function registerAppearanceResolver(resolve: () => ResolvedAppearance) {
-  currentAppearance = resolve;
-}
-
-function currentWebTokens() {
-  return webTokensForAppearance(currentAppearance());
-}
-
-/** The page behind the thread and sign-in: the web's flat page colour, no gradient. */
+/** Cool atmospheric gradient shared by the native chat and inbox surfaces. */
 export function glassGradient(appearance: ResolvedAppearance) {
-  const page = webTokensForAppearance(appearance).background;
-  return { stops: [page, page, page], glow: page, glowOpacity: 0 };
+  return appearance === "dark"
+    ? { stops: ["#263B70", "#1B2C58", "#111D3D"], glow: "#5278D4", glowOpacity: 0.2 }
+    : { stops: ["#DDE7FF", "#EAF0FF", "#F7F9FF"], glow: "#7395E8", glowOpacity: 0.32 };
 }
 
-/** Edge of a floating control: the web's faint top shine in dark, a 4% edge in light. */
+/** Specular rim: a subtle cool highlight instead of a bright white outline. */
 export function glassRim(appearance: ResolvedAppearance) {
   return appearance === "dark"
-    ? { bright: "rgba(255, 255, 255, 0.1)", faint: "rgba(255, 255, 255, 0.06)" }
-    : { bright: "rgba(0, 0, 0, 0.06)", faint: "rgba(0, 0, 0, 0.04)" };
+    ? { bright: "rgba(222, 231, 255, 0.25)", faint: "rgba(222, 231, 255, 0.07)" }
+    : { bright: "rgba(255, 255, 255, 0.96)", faint: "rgba(35, 58, 104, 0.12)" };
 }
 
-/** A filled surface for cards and replies, as the web draws `bg-muted`: flat, no rim. */
-export function glassSurfaceStyle(tokens: ColorTokens, _appearance: ResolvedAppearance) {
+/** Frosted surface with a restrained specular edge. */
+export function glassSurfaceStyle(tokens: ColorTokens, appearance: ResolvedAppearance) {
+  const rim = glassRim(appearance);
   return {
     backgroundColor: tokens.muted,
+    borderWidth: 1,
+    borderColor: rim.faint,
+    borderTopColor: rim.bright,
+    borderLeftColor: rim.bright,
+    ...glassShadow(appearance),
   } as const;
 }
 
-/** The web's floating-control drop (`--glass-drop`): soft on iOS, none on Android. */
 export function glassShadow(appearance: ResolvedAppearance) {
   return Platform.OS === "ios"
     ? ({
-        shadowColor: "#000000",
-        shadowOpacity: appearance === "dark" ? 0.5 : 0.07,
-        shadowRadius: 4,
-        shadowOffset: { width: 0, height: 2 },
+        shadowColor: appearance === "dark" ? "#050B1B" : "#38548D",
+        shadowOpacity: appearance === "dark" ? 0.32 : 0.1,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 7 },
       } as const)
     : ({} as const);
 }
 
-/** Bubble corners: the web's `rounded-2xl` (16px). */
-export const BUBBLE_RADIUS = 16;
+export const BUBBLE_RADIUS = 22;
 
-/** A chat bubble as the web draws it: `bg-chat-user` for yours, `bg-muted` for replies. */
+/** Assistant replies use glass; user messages retain the recognizable ALLORA orange. */
 export function chatBubbleStyle(
   outgoing: boolean,
   tokens: ColorTokens,
@@ -97,18 +84,19 @@ export function chatBubbleStyle(
   if (!outgoing) return glassSurfaceStyle(tokens, appearance);
   return {
     backgroundColor: tokens.chatUser,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.06)",
+    borderTopColor: "rgba(255, 255, 255, 0.32)",
+    borderLeftColor: "rgba(255, 255, 255, 0.18)",
+    ...glassShadow(appearance),
   } as const;
 }
 
-/** The white the press sweep uses. */
 export const glassLight = "#FFFFFF";
 
-/** Which appearance a palette is for, read from its ink: light text means dark. */
 export function tokensAppearance(tokens: Pick<ColorTokens, "foreground">): ResolvedAppearance {
-  const hex = tokens.foreground.replace("#", "");
-  if (hex.length < 6) return hex.toUpperCase().startsWith("F") ? "dark" : "light";
-  const r = Number.parseInt(hex.slice(0, 2), 16);
-  const g = Number.parseInt(hex.slice(2, 4), 16);
-  const b = Number.parseInt(hex.slice(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 128 ? "dark" : "light";
+  return tokens.foreground.toUpperCase().startsWith("#FFF") ? "dark" : "light";
 }
+
+/** Kept for appearance.ts, which registers its resolver here; the glass palette reads no live appearance. */
+export function registerAppearanceResolver(_resolve: () => ResolvedAppearance) {}

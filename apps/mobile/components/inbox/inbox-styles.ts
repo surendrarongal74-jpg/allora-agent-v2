@@ -15,7 +15,7 @@ export function createInboxStyles() {
     // The web sidebar's surface, which is what the phone-sized web app shows as its chat list.
     screen: {
       flex: 1,
-      backgroundColor: tokens.sidebar,
+      backgroundColor: tokens.background,
     },
     centered: {
       alignItems: "center",

@@ -155,3 +155,162 @@ body,
   background-color: var(--primary);
   color: var(--primary-foreground);
 }
+
+
+/* ALLORA 2.0 — atmospheric navy glass workspace. Keep the existing component
+   tree and behavior; this layer only refreshes surfaces, contrast and motion. */
+:root {
+  --background: #17264f;
+  --foreground: #f7f8ff;
+  --card: #202d50;
+  --card-foreground: #f7f8ff;
+  --popover: #202d50;
+  --popover-foreground: #f7f8ff;
+  --muted: #293a63;
+  --muted-foreground: #aab6d2;
+  --border: rgb(222 231 255 / 12%);
+  --input: rgb(222 231 255 / 15%);
+  --primary: #20c5b1;
+  --primary-foreground: #092a36;
+  --sidebar: #17264f;
+  --sidebar-foreground: #f7f8ff;
+  --sidebar-accent: rgb(255 255 255 / 9%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(222 231 255 / 10%);
+  --ring: #20c5b1;
+  --chat-top-clearance: 5.25rem;
+}
+html:has([data-space-switch="main"]),
+html:has([data-space-switch="main"]) body,
+html:has([data-space-switch="main"]) #root {
+  background: radial-gradient(ellipse at 78% 8%, rgb(70 105 184 / 24%), transparent 42%),
+    linear-gradient(145deg, #1b2c58 0%, #17264f 52%, #111d3d 100%);
+  color: #f7f8ff;
+}
+html:has([data-space-switch="main"]) [data-space-switch="sidebar"],
+html:has([data-space-switch="main"]) [data-testid="app-rail"] {
+  background: rgb(18 30 62 / 76%);
+  border-color: rgb(222 231 255 / 10%);
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+}
+html:has([data-space-switch="main"]) [data-space-switch="main"] {
+  background: transparent;
+}
+html:has([data-space-switch="main"]) [data-testid="chat-top-fade"] {
+  background: linear-gradient(180deg, rgb(23 38 79 / 96%), rgb(23 38 79 / 72%) 55%, transparent);
+}
+html:has([data-space-switch="main"]) [data-slot="card"],
+html:has([data-space-switch="main"]) [data-slot="popover-content"],
+html:has([data-space-switch="main"]) [data-slot="dialog-content"] {
+  border-color: rgb(226 235 255 / 13%);
+  background: rgb(31 44 78 / 82%);
+  color: #f7f8ff;
+  box-shadow: 0 18px 55px rgb(3 10 30 / 22%);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+}
+html:has([data-space-switch="main"]) button,
+html:has([data-space-switch="main"]) a {
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+html:has([data-space-switch="main"]) button:focus-visible,
+html:has([data-space-switch="main"]) a:focus-visible,
+html:has([data-space-switch="main"]) input:focus-visible,
+html:has([data-space-switch="main"]) textarea:focus-visible {
+  outline: 2px solid #20c5b1;
+  outline-offset: 3px;
+}
+@keyframes allora-glass-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html:has([data-space-switch="main"]) [data-space-switch="main"] > * {
+  animation: allora-glass-enter 360ms cubic-bezier(.2,.7,.2,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has([data-space-switch="main"]) [data-space-switch="main"] > * { animation: none; }
+  html:has([data-space-switch="main"]) button,
+  html:has([data-space-switch="main"]) a { transition: none; }
+}
+
+
+/* ALLORA workspace finishing pass: full-height chat, floating navigation and tactile glass controls. */
+html:has([data-space-switch="main"]) [data-testid="bots-sidebar"] {
+  background: linear-gradient(180deg, rgba(26, 42, 82, .9), rgba(17, 29, 61, .96));
+  border-color: rgba(222, 231, 255, .1);
+}
+html:has([data-space-switch="main"]) [data-testid="bots-sidebar"] [data-testid="sidebar-header"] {
+  padding-top: 14px;
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] > button,
+html:has([data-space-switch="main"]) [data-testid="chat-header"] [data-testid="bot-settings-trigger"] {
+  border: 1px solid rgba(226, 235, 255, .14);
+  background: rgba(30, 46, 82, .74);
+  box-shadow: 0 8px 28px rgba(3, 10, 30, .18), inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] [data-testid="bot-settings-trigger"] {
+  min-height: 46px;
+  border-radius: 999px;
+  padding-inline: 10px 16px;
+}
+html:has([data-space-switch="main"]) [data-testid="message-bot-bubble"] {
+  border: 1px solid rgba(222, 231, 255, .11);
+  background: rgba(31, 46, 82, .78);
+  box-shadow: 0 10px 32px rgba(3, 10, 30, .1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html:has([data-space-switch="main"]) [data-testid="message-user-bubble"] {
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 10px 28px rgba(3, 10, 30, .16);
+}
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] > button,
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] [data-testid="user-menu-trigger"] {
+  border: 1px solid rgba(222, 231, 255, .14);
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] button:hover,
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] button:hover {
+  border-color: rgba(32, 197, 177, .45);
+  transform: translateY(-1px);
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] button:active,
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] button:active {
+  transform: scale(.97);
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] button,
+html:has([data-space-switch="main"]) [data-testid="sidebar-footer"] button {
+  transition: transform 180ms cubic-bezier(.2,.7,.2,1), border-color 180ms ease, background-color 180ms ease;
+}
+html:has([data-space-switch="main"]) [data-testid="chat-header"] + * {
+  min-height: 0;
+}
+html:has([data-space-switch="main"]) [data-testid="chat-composer"],
+html:has([data-space-switch="main"]) form:has(textarea) {
+  border-color: rgba(222, 231, 255, .17);
+  background: rgba(26, 40, 73, .88);
+  box-shadow: 0 18px 48px rgba(3, 10, 30, .26), inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+html:has([data-space-switch="main"]) [data-testid="chat-composer"] textarea,
+html:has([data-space-switch="main"]) form:has(textarea) textarea {
+  color: #f7f8ff;
+}
+html:has([data-space-switch="main"]) [data-testid="chat-composer"] textarea::placeholder,
+html:has([data-space-switch="main"]) form:has(textarea) textarea::placeholder {
+  color: #aab6d2;
+}
+@media (max-width: 767px) {
+  html:has([data-space-switch="main"]) [data-testid="bots-sidebar"] {
+    box-shadow: 18px 0 60px rgba(2, 8, 25, .28);
+  }
+}
