@@ -156,6 +156,9 @@ way by default.
 Only configure an endpoint you control: prompts, attachments, and tool results sent to that model
 leave ALLORA through this URL. Leave `RAKAZO_LOCAL_MODELS` blank to disable the provider.
 
+No GPU of your own? [DeepSeek on a free Kaggle GPU](./self-host-kaggle-deepseek.md) runs
+DeepSeek-R1-Distill-Qwen-32B on Kaggle's free T4s and prints the settings above for you.
+
 ## Claude Code CLI
 
 Claude Pro and Max plans already work on any install through **Sign in with Claude** in
