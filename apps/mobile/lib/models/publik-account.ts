@@ -37,6 +37,7 @@ export type PublikWallet = {
   remaining_percent?: unknown;
   resets_at?: unknown;
   ai_providers?: unknown;
+  smart_locked?: unknown;
   top_up_url?: unknown;
 };
 
