@@ -28,8 +28,9 @@ jobs:
     timeout-minutes: 90
     env:
       CI: "1"
-      # The server a fresh install signs up on. Set the repo variable ALLORA_SERVER_URL to change it.
-      EXPO_PUBLIC_DEFAULT_SERVER_URL: ${{ vars.ALLORA_SERVER_URL || 'https://5173-agrhktf6yq2pkfpdnbkzkr2m5q.instabox.tech' }}
+      # The server a fresh install signs up on: the live InstaBox server, the same one
+      # apps/mobile/lib/api/server-config.ts names. Pass server_url when dispatching to override it.
+      EXPO_PUBLIC_DEFAULT_SERVER_URL: ${{ inputs.server_url || 'https://5173-agrenfs23dnn3ep3o7n2dl55lm.instabox.tech' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
