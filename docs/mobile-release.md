@@ -36,9 +36,10 @@ your own branded build, use your own Expo and store accounts.
 
 5. To enable the optional **Sign in with publik** connection in the Expo app,
    register ALLORA as its own app with publik and set
-   `EXPO_PUBLIC_PUBLIK_APP_TOKEN` in the EAS environment used for the build.
-   The app token is a public installation identifier and is bundled into the
-   client by design; use ALLORA's own token, never another app's token. Do not
+   `EXPO_PUBLIC_PUBLIK_APP_TOKEN` and `EXPO_PUBLIC_PUBLIK_APP_SLUG` in the EAS
+   environment used for the build. The app token and registered slug are public
+   installation identifiers and are bundled into the client by design; use
+   ALLORA's own values, never another app's token or slug. Do not
    put a publik user API key or any user's `pk_` installation key in this
    variable. The user-specific key is provisioned at runtime, held temporarily
    in Expo SecureStore, and saved through ALLORA's encrypted model-credential
