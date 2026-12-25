@@ -44,7 +44,8 @@ your own branded build, use your own Expo and store accounts.
    variable. The user-specific key is provisioned at runtime, held temporarily
    in Expo SecureStore, and saved through ALLORA's encrypted model-credential
    API. Sign-in is optional and does not replace the ALLORA account.
-5. Before a native iOS or Android build, run
+
+6. Before a native iOS or Android build, run
    `pnpm --filter @rakazo/mobile exec expo install --check`. Attachment pickers
    and other Expo native modules must match the SDK. Use
    `pnpm exec expo install --fix` from `apps/mobile` if that check fails.
