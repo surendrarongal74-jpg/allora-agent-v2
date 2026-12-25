@@ -225,7 +225,7 @@ async function waitUntilClaimed(
   throw new Error("Sign-in was not completed. You can retry from ALLORA → Settings → Models.");
 }
 
-function offeredPublikModelIds(body: Record<string, unknown>): string[] {
+export function offeredPublikModelIds(body: Record<string, unknown>): string[] {
   const entries = Array.isArray(body.data)
     ? body.data
     : Array.isArray(body.models)
