@@ -103,7 +103,13 @@ export const modelsRpc = {
           apiProtocol: ModelApiProtocolSchema.optional(),
         }),
       )
-      .output(z.object({ models: z.array(z.string()) })),
+      .output(
+        z.object({
+          models: z.array(z.string()),
+          /** Listed by the server but not open yet; choosing one fails until it opens. */
+          unavailable: z.array(z.string()).optional(),
+        }),
+      ),
     probeCatalog: oc
       .input(
         z.object({

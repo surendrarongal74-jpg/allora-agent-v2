@@ -15,7 +15,7 @@ import {
   oauthCredentialEmail,
   prepareStoredModelAuth,
   probeCatalogProviderModels,
-  probeOpenAiCompatibleModels,
+  probeOpenAiCompatibleModelList,
   providerCatalogCache,
   selectDefaultCredentialId,
   serializeModelSecret,
@@ -338,13 +338,12 @@ export function modelsRoutes(ctx: RouterContext) {
             }
           }
           try {
-            const models = await probeOpenAiCompatibleModels(
+            return await probeOpenAiCompatibleModelList(
               { ...input, apiKey, headers },
               preset ? deps.modelConnectionFetch : undefined,
               context.signal,
               { allowPrivate: mayUsePrivateEndpoint(deps), catalogProbe: preset !== undefined },
             );
-            return { models };
           } catch (error) {
             throw probeRefusal(error, { apiKey, headers });
           }

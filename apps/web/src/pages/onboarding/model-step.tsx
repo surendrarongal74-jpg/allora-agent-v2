@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isUnlistedCompatibleModel } from "@rakazo/core";
+import { isUnavailableCompatibleModel, isUnlistedCompatibleModel } from "@rakazo/core";
 import {
   Button,
   Disclosure,
@@ -263,6 +263,7 @@ function CompatibleModelSelection({ model }: { model: OnboardingModel }) {
     discoverModels,
     probeError,
     probeModels,
+    probeUnavailable,
     probing,
     resetOpenAiCompatibleProbe,
     setHeaderRows,
@@ -312,7 +313,11 @@ function CompatibleModelSelection({ model }: { model: OnboardingModel }) {
           </Button>
         ) : null}
       </div>
-      {isUnlistedCompatibleModel(modelId, probeModels) ? (
+      {isUnavailableCompatibleModel(modelId, probeUnavailable) ? (
+        <p className="mt-2 text-destructive" role="status">
+          <Trans>This model is listed but not open yet. Messages to it fail until it opens.</Trans>
+        </p>
+      ) : isUnlistedCompatibleModel(modelId, probeModels) ? (
         <p className="mt-2 text-muted-foreground" role="status">
           <Trans>The server didn’t list this model.</Trans>
         </p>

@@ -33,6 +33,7 @@ import {
   OPENAI_COMPATIBLE_CATALOG_MODEL_ID,
   openAiCompatibleCatalogProvider,
   prepareOpenAiCompatibleConnect,
+  probeOpenAiCompatibleModelList,
   probeOpenAiCompatibleModels,
   registerOpenAiCompatibleCatalog,
   registerOpenAiCompatibleRuntime,
@@ -1276,6 +1277,50 @@ describe("built-in public compatible host", () => {
       ),
     ).resolves.toEqual(["chat-model", "untagged-model"]);
     expect(String(transport.mock.calls[0]?.[0])).toBe("https://api.deepinfra.com/v1/me");
+  });
+  it("verifies a publik key with its wallet and leaves out models it lists as unavailable", async () => {
+    const transport = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith("/api/v1/wallet")
+        ? new Response(null)
+        : Response.json({
+            data: [
+              { id: "publik-balanced", available: true },
+              { id: "vendor/open-model", available: true },
+              { id: "vendor/closed-model", available: false },
+            ],
+          }),
+    );
+    await expect(
+      probeOpenAiCompatibleModels(
+        { baseUrl: "https://publikhq.com/api/v1", apiKey: "fake-key" },
+        transport,
+      ),
+    ).resolves.toEqual(["publik-balanced", "vendor/open-model"]);
+    expect(String(transport.mock.calls[0]?.[0])).toBe("https://publikhq.com/api/v1/wallet");
+  });
+  it("reports publik models listed as unavailable, and never a bare alias", async () => {
+    const transport = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).endsWith("/api/v1/wallet")
+        ? new Response(null)
+        : Response.json({
+            data: [
+              { id: "gpt-4o", available: true },
+              { id: "anthropic/claude-sonnet-4-6", available: true },
+              { id: "publik-smart", available: true },
+              { id: "openai/gpt-6-sol", available: false },
+              { id: "gpt-4o-mini", available: false },
+            ],
+          }),
+    );
+    await expect(
+      probeOpenAiCompatibleModelList(
+        { baseUrl: "https://publikhq.com/api/v1", apiKey: "fake-key" },
+        transport,
+      ),
+    ).resolves.toEqual({
+      models: ["publik-smart", "anthropic/claude-sonnet-4-6"],
+      unavailable: ["openai/gpt-6-sol"],
+    });
   });
   it("does not verify unrelated compatible servers and rejects missing keys", async () => {
     const transport = vi.fn();

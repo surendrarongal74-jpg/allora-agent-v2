@@ -1,0 +1,250 @@
+{
+  "rulesVersion": "2026-09-24.1",
+  "ramBands": [
+    {
+      "id": "lt-3",
+      "maxBytes": 3221225472
+    },
+    {
+      "id": "3-4",
+      "maxBytes": 4294967296
+    },
+    {
+      "id": "4-6",
+      "maxBytes": 6442450944
+    },
+    {
+      "id": "6-8",
+      "maxBytes": 8589934592
+    },
+    {
+      "id": "8-plus",
+      "maxBytes": null
+    }
+  ],
+  "deviceIdToChip": {
+    "iPhone10,1": "A11",
+    "iPhone10,2": "A11",
+    "iPhone10,3": "A11",
+    "iPhone10,4": "A11",
+    "iPhone10,5": "A11",
+    "iPhone10,6": "A11",
+    "iPhone11,2": "A12",
+    "iPhone11,4": "A12",
+    "iPhone11,6": "A12",
+    "iPhone11,8": "A12",
+    "iPhone12,1": "A13",
+    "iPhone12,3": "A13",
+    "iPhone12,5": "A13",
+    "iPhone12,8": "A13",
+    "iPhone13,1": "A14",
+    "iPhone13,2": "A14",
+    "iPhone13,3": "A14",
+    "iPhone13,4": "A14",
+    "iPhone14,2": "A15",
+    "iPhone14,3": "A15",
+    "iPhone14,4": "A15",
+    "iPhone14,5": "A15",
+    "iPhone14,6": "A15",
+    "iPhone14,7": "A15",
+    "iPhone14,8": "A15",
+    "iPhone15,2": "A16",
+    "iPhone15,3": "A16",
+    "iPhone15,4": "A16",
+    "iPhone15,5": "A16",
+    "iPhone16,1": "A17 Pro",
+    "iPhone16,2": "A17 Pro",
+    "iPhone17,1": "A18 Pro",
+    "iPhone17,2": "A18 Pro",
+    "iPhone17,3": "A18",
+    "iPhone17,4": "A18",
+    "iPhone17,5": "A18",
+    "iPhone18,1": "A19 Pro",
+    "iPhone18,2": "A19 Pro",
+    "iPhone18,3": "A19",
+    "iPhone18,4": "A19",
+    "iPad7,11": "A10",
+    "iPad7,12": "A10",
+    "iPad11,1": "A12",
+    "iPad11,2": "A12",
+    "iPad11,3": "A12",
+    "iPad11,4": "A12",
+    "iPad11,6": "A13",
+    "iPad11,7": "A13",
+    "iPad12,1": "A13",
+    "iPad12,2": "A13",
+    "iPad13,1": "A14",
+    "iPad13,2": "A14",
+    "iPad13,4": "M1",
+    "iPad13,5": "M1",
+    "iPad13,6": "M1",
+    "iPad13,7": "M1",
+    "iPad13,8": "M1",
+    "iPad13,9": "M1",
+    "iPad13,10": "M1",
+    "iPad13,11": "M1",
+    "iPad13,16": "M1",
+    "iPad13,17": "M1",
+    "iPad13,18": "A14",
+    "iPad13,19": "A14",
+    "iPad14,1": "A15",
+    "iPad14,2": "A15",
+    "iPad14,3": "M2",
+    "iPad14,4": "M2",
+    "iPad14,5": "M2",
+    "iPad14,6": "M2",
+    "iPad14,8": "M2",
+    "iPad14,9": "M2",
+    "iPad14,10": "M2",
+    "iPad14,11": "M2",
+    "iPad15,3": "M3",
+    "iPad15,4": "M3",
+    "iPad15,5": "M3",
+    "iPad15,6": "M3",
+    "iPad15,7": "A16",
+    "iPad15,8": "A16",
+    "iPad16,1": "A17 Pro",
+    "iPad16,2": "A17 Pro",
+    "iPad16,3": "M4",
+    "iPad16,4": "M4",
+    "iPad16,5": "M4",
+    "iPad16,6": "M4",
+    "iPad17,1": "M5",
+    "iPad17,2": "M5",
+    "iPad17,3": "M5",
+    "iPad17,4": "M5"
+  },
+  "chipToClass": {
+    "A10": "entry",
+    "A11": "entry",
+    "A12": "entry",
+    "A12X": "entry",
+    "A12Z": "entry",
+    "A13": "entry",
+    "A14": "mid",
+    "A15": "mid",
+    "A16": "mid",
+    "A17": "mid",
+    "A17 Pro": "flagship",
+    "A18": "mid",
+    "A18 Pro": "flagship",
+    "A19": "flagship",
+    "A19 Pro": "flagship",
+    "M1": "flagship",
+    "M2": "flagship",
+    "M3": "flagship",
+    "M4": "flagship",
+    "M5": "flagship"
+  },
+  "deviceFamilyFallback": [
+    {
+      "match": {
+        "idPrefix": "iPhone",
+        "idMajorMin": 18
+      },
+      "class": "flagship"
+    },
+    {
+      "match": {
+        "idPrefix": "iPhone",
+        "idMajorMin": 15
+      },
+      "class": "mid"
+    },
+    {
+      "match": {
+        "idPrefix": "iPad",
+        "idMajorMin": 16,
+        "minRamBytes": 8589934592
+      },
+      "class": "flagship"
+    },
+    {
+      "match": {
+        "idPrefix": "iPad"
+      },
+      "class": "mid"
+    },
+    {
+      "match": {},
+      "class": "entry"
+    }
+  ],
+  "tierMatrix": [
+    {
+      "ramBand": "lt-3",
+      "socClass": "entry",
+      "tier": "low"
+    },
+    {
+      "ramBand": "lt-3",
+      "socClass": "mid",
+      "tier": "low"
+    },
+    {
+      "ramBand": "lt-3",
+      "socClass": "flagship",
+      "tier": "low"
+    },
+    {
+      "ramBand": "3-4",
+      "socClass": "entry",
+      "tier": "low"
+    },
+    {
+      "ramBand": "3-4",
+      "socClass": "mid",
+      "tier": "low"
+    },
+    {
+      "ramBand": "3-4",
+      "socClass": "flagship",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "entry",
+      "tier": "low"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "mid",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "4-6",
+      "socClass": "flagship",
+      "tier": "high"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "entry",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "mid",
+      "tier": "high"
+    },
+    {
+      "ramBand": "6-8",
+      "socClass": "flagship",
+      "tier": "high"
+    },
+    {
+      "ramBand": "8-plus",
+      "socClass": "entry",
+      "tier": "mid"
+    },
+    {
+      "ramBand": "8-plus",
+      "socClass": "mid",
+      "tier": "high"
+    },
+    {
+      "ramBand": "8-plus",
+      "socClass": "flagship",
+      "tier": "flagship"
+    }
+  ]
+}

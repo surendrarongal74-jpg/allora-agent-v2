@@ -34,3 +34,28 @@ build time by infra/sandboxes/computer/install-headless-browser.sh and driven
 over the Chrome DevTools Protocol by infra/sandboxes/computer/rakazo-cdp-broker.
 Obscura is Copyright its authors and is used, unmodified, under the Apache
 License, Version 2.0.
+
+The mobile app's on-device model device detection, catalogue, selection and
+downloads (apps/mobile/lib/local-ai/device, apps/mobile/lib/local-ai/catalog,
+apps/mobile/lib/local-ai/policy and apps/mobile/lib/local-ai/downloads) adapt
+the device classification, memory budget, model catalogue, fit check, model
+selection and download policy of AntiChat, https://github.com/fjenn/antichat-publik, Copyright (c)
+2024 Asghar Ghorbani and Copyright (c) 2026 Finn Jennen, used under the MIT
+License. That code bundles the chip tables of PocketPal AI,
+https://github.com/a-ghorbani/pocketpal-ai, Copyright (c) 2024 Asghar
+Ghorbani, used under the MIT License (chip-rules.android.json and
+chip-rules.ios.json), and ports the Android memory floor of Off Grid,
+https://github.com/off-grid-ai/OGAM, Copyright (c) Mohammed Ali Chherawalla,
+used under the MIT License. The model state machine, load fallback chain and
+crash journal (apps/mobile/lib/local-ai/engine and
+apps/mobile/lib/local-ai/policy/init-chain.ts) are adapted from AntiChat in the
+same way; the load chain's control flow and GPU layer sizing port Off Grid's
+llmHelpers.ts and llmDeviceLimits.ts. The MIT License text is reproduced above.
+The speed calibration, low-memory policy and store-fit labels
+(apps/mobile/lib/local-ai/policy/calibration.ts, low-memory.ts and
+compatibility.ts, with calibration.test.ts and low-memory.test.ts) are ported
+from AntiChat's src/antichat/engine/models/policy/calibration.ts, lowMemory.ts
+and storeFit.ts. The publik model-list, wallet and install handling
+(packages/adapters/src/providers/model-account/publik/) adapts AntiChat's
+src/publik/cloud.ts and src/publik/publik.ts; AntiChat's app token is not
+included. docs/antichat-reuse-report.md lists every reused file.

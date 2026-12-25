@@ -40,6 +40,7 @@ import {
   OPENAI_COMPATIBLE_PROVIDER_ID,
   PRIVATE_MODEL_ENDPOINT_MESSAGE,
 } from "../../../models/endpoints/openai-compatible-url.js";
+import { offeredModels } from "../../../models/endpoints/publik-models.js";
 import { declaredVisionModelIds, inputModalities } from "../../../models/model-modalities.js";
 import type { ResolvedAddress, ResolveHostname } from "../../../network/network-address.js";
 import { createAddressCheckedLookup } from "../../../network/network-address.js";
@@ -190,7 +191,10 @@ function openAiCompatibleProvider(
     return {
       ...(options ?? ({} as O)),
       onPayload: async (payload: unknown, payloadModel: Model<Api>) => {
-        const next = ((await upstream?.(payload, payloadModel)) ?? payload) as Record<string, unknown>;
+        const next = ((await upstream?.(payload, payloadModel)) ?? payload) as Record<
+          string,
+          unknown
+        >;
         if (next && typeof next === "object" && "store" in next) {
           const { store: _store, ...rest } = next;
           return rest;
@@ -526,8 +530,8 @@ export function prepareOpenAiCompatibleConnect(
 
 export type OpenAiCompatibleModelsResponse = {
   object?: string;
-  data?: Array<{ id?: string; metadata?: { tags?: unknown } }>;
-  models?: Array<{ id?: string }>;
+  data?: Array<{ id?: string; available?: unknown; metadata?: { tags?: unknown } }>;
+  models?: Array<{ id?: string; available?: unknown }>;
   has_more?: boolean;
   last_id?: string | null;
 };
@@ -542,10 +546,16 @@ function isTaggedNonChatModel(entry: { id?: string; metadata?: { tags?: unknown 
   return Array.isArray(tags) && tags.length > 0 && !tags.includes("chat");
 }
 
+/** A listed model the server marks unavailable answers every request with an error. */
+function isListedUnavailable(entry: { available?: unknown }): boolean {
+  return entry?.available === false;
+}
+
 function probeModelIds(
   body: OpenAiCompatibleModelsResponse,
   opts?: { catalogProbe?: boolean; chatOnly?: boolean },
   details?: Record<string, ListedModelDetails>,
+  unavailable?: string[],
 ): string[] {
   const { maxModelIds } = modelsProbeLimits(opts?.catalogProbe);
   const entries = Array.isArray(body?.data)
@@ -562,6 +572,11 @@ function probeModelIds(
   for (const entry of entries) {
     const id = typeof entry?.id === "string" ? entry.id.trim() : "";
     if (!id || (opts?.chatOnly && isTaggedNonChatModel(entry))) continue;
+    if (isListedUnavailable(entry)) {
+      if (unavailable && id.length <= MAX_MODEL_ID_LENGTH && unavailable.length < maxModelIds)
+        unavailable.push(id);
+      continue;
+    }
     if (id.length > MAX_MODEL_ID_LENGTH || ids.length >= maxModelIds) {
       throw new ConnectionSetupError("Model server returned too many or overly long model ids");
     }
@@ -624,6 +639,7 @@ async function readBoundedJson(
 const KEY_CHECK_URLS: Record<string, string> = {
   "ollama.com": "https://ollama.com/api/balance",
   "api.deepinfra.com": "https://api.deepinfra.com/v1/me",
+  "publikhq.com": "https://publikhq.com/api/v1/wallet",
 };
 
 /** Some compatible servers expose their model list without authenticating. */
@@ -701,6 +717,25 @@ export async function probeOpenAiCompatibleModels(
   return listOpenAiCompatibleModels(input, fetchImpl, signal, opts);
 }
 
+/** The models a server offers, and the ones it lists but marks unavailable for now. */
+export async function probeOpenAiCompatibleModelList(
+  input: OpenAiCompatibleListInput,
+  fetchImpl?: typeof fetch,
+  signal?: AbortSignal,
+  opts?: OpenAiCompatibleListOptions,
+): Promise<{ models: string[]; unavailable: string[] }> {
+  const listed: string[] = [];
+  const models = await listOpenAiCompatibleModels(
+    input,
+    fetchImpl,
+    signal,
+    opts,
+    undefined,
+    listed,
+  );
+  return { models, unavailable: offeredModels(new URL(input.baseUrl).hostname, listed) };
+}
+
 /**
  * What the server's model list says about each model that reports anything. For a connection
  * being saved, whose key was already checked.
@@ -722,6 +757,7 @@ async function listOpenAiCompatibleModels(
   signal?: AbortSignal,
   opts?: OpenAiCompatibleListOptions,
   details?: Record<string, ListedModelDetails>,
+  unavailable?: string[],
 ): Promise<string[]> {
   const baseUrl = assertAllowedOpenAiCompatibleUrl(input.baseUrl, opts);
   assertHttpsForKeyedOpenAiCompatibleUrl(
@@ -773,12 +809,14 @@ async function listOpenAiCompatibleModels(
         body,
         { ...opts, chatOnly: baseUrl.hostname === "api.deepinfra.com" },
         details,
+        unavailable,
       );
       if (ids.length + pageIds.length > maxModelIds) {
         throw new ConnectionSetupError("Model server returned too many or overly long model ids");
       }
       ids.push(...pageIds);
-      if (input.apiProtocol !== "anthropic-messages" || body.has_more !== true) return ids;
+      if (input.apiProtocol !== "anthropic-messages" || body.has_more !== true)
+        return offeredModels(baseUrl.hostname, ids);
       const cursor = typeof body.last_id === "string" ? body.last_id : "";
       if (
         !cursor.trim() ||

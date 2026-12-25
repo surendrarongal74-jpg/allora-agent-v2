@@ -7,6 +7,8 @@ export const include = ["{apps,packages}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,pri
 
 export const exclude = [
   "packages/adapters/**",
+  // On-device model runtimes are native mobile code, so their provider folders live in the app.
+  "apps/mobile/lib/local-ai/providers/**",
   // Marketing pages may name vendors.
   "apps/www/**",
   "**/*.{test,spec}.*",
@@ -116,6 +118,8 @@ const VENDORS = [
   "keenable",
   "boatdev",
   "insforge",
+  // On-device model runtime
+  "llama[-_.]?(?:rn|cpp)",
 ];
 
 const names = [...computerProviderIds(), ...VENDORS].join("|");

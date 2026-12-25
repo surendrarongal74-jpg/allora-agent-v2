@@ -3,7 +3,7 @@
     "name": "ALLORA",
     "slug": "allora",
     "scheme": "rakazo",
-    "version": "1.0.21",
+    "version": "1.0.22",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",

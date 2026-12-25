@@ -89,6 +89,8 @@ allowBuilds:
   electron-winstaller: true
   esbuild: true
   koffi: true
+  # Downloads the on-device model runtime's prebuilt native libraries, checked by SHA-256.
+  llama.rn: true
   prisma: true
   "@alicloud/openapi-core": false
   "@google/genai": false

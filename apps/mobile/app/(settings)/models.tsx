@@ -18,18 +18,24 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MediaModelSettings } from "../../components/models/media-model-settings";
 import { ModelProviders } from "../../components/models/model-providers";
+import { PublikAccountStatus } from "../../components/models/publik-account-status";
+import { PublikSignInHost } from "../../components/models/publik-sign-in";
 import type {
   ConnectableProvider,
   ModelConnectIntent,
 } from "../../components/models/model-role-settings";
 import { ModelRoleSettings } from "../../components/models/model-role-settings";
 import { FreeModelUsage } from "../../components/settings/free-model-usage";
+import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
 import { SpaceBotsModel } from "../../components/settings/space-bots-model";
 import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
+import { clearPublikAccountKey, connectPublikAccount } from "../../lib/models/publik-account";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
+import { canRunLocalModels } from "../../lib/local-ai/device/read-device-snapshot";
+import { localAiEnabled } from "../../lib/local-ai/release/feature-flag";
 import type { ModelConnectionRequest } from "../../lib/models/model-connection-request";
 import {
   closeModelConnection,
@@ -40,7 +46,7 @@ import { closeModelPicker, openModelPicker } from "../../lib/models/model-picker
 import { native, useThemedStyles } from "../../lib/native/native";
 import type { SaveSend } from "../../lib/query/query";
 import { queryClient, rpcQuery, useSave } from "../../lib/query/query";
-import { ACCOUNT_SETTINGS, settingsTarget } from "../../lib/query/settings-target";
+import { ACCOUNT_SETTINGS, settingsRpc, settingsTarget } from "../../lib/query/settings-target";
 
 const noModels: MobileModel[] = [];
 const noCredentials: MobileModelCredential[] = [];
@@ -59,6 +65,7 @@ export default function Models() {
   const styles = useThemedStyles(createModelsStyles);
   const router = useRouter();
   const { t } = useLingui();
+  const accountRpc = useMemo(() => settingsRpc(ACCOUNT_SETTINGS), []);
   const me =
     useQuery({ ...rpcQuery("me", undefined, spaceId), enabled: false }, queryClient).data ?? null;
   const catalog =
@@ -78,6 +85,8 @@ export default function Models() {
   const mediaRead = rpcQuery("models/media", { scope: target.scope }, spaceId);
   const media = useQuery({ ...mediaRead, enabled: false }, queryClient).data ?? null;
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [publikConnecting, setPublikConnecting] = useState(false);
+  const [publikRefresh, setPublikRefresh] = useState(0);
   const openedRef = useRef(false);
   const pickerRequestRef = useRef<string | null>(null);
   const connectionRequestRef = useRef<string | null>(null);
@@ -265,6 +274,20 @@ export default function Models() {
     connectionChange.run({ action, failure });
   }
 
+  async function connectPublik() {
+    if (!me?.userId || publikConnecting) return;
+    setPublikConnecting(true);
+    try {
+      await connectPublikAccount(me.userId, accountRpc);
+      await load();
+      setPublikRefresh((value) => value + 1);
+    } catch (err) {
+      setLoadError(errorText(err, t`Could not connect publik`));
+    } finally {
+      setPublikConnecting(false);
+    }
+  }
+
   // Only the first visit waits; a revisit paints what it saw last and refreshes behind it.
   if (
     (!me || (me.needsModel && target.scope === "account" && credentials === noCredentials)) &&
@@ -353,33 +376,66 @@ export default function Models() {
               />
             ) : null}
             {/* Connections are the account's in every Space, so a Space's override lists only its models. */}
-            {target.scope === "account" && !firstConnection ? (
+            {target.scope === "account" ? (
               <ModelProviders
                 catalog={catalog}
                 credentials={credentials}
                 onManage={manage}
                 onAdd={addProvider}
+                onConnectPublik={() => void connectPublik()}
+                publikConnecting={publikConnecting}
                 onRename={(credential, label) =>
                   changeConnection(
                     (send) => send("models/rename", { credentialId: credential.id, label }),
                     t`Could not update name`,
                   )
                 }
-                onDisconnect={(credential) =>
+                onDisconnect={(credential) => {
                   changeConnection(
-                    (send) =>
-                      send("models/disconnect", {
+                    async (send) => {
+                      await send("models/disconnect", {
                         provider: credential.provider,
                         credentialId: credential.id,
-                      }),
+                      });
+                      // Keep the local usage-status credential until the server has
+                      // confirmed that the encrypted model connection was removed.
+                      if (
+                        credential.provider === OPENAI_COMPATIBLE_PROVIDER_ID &&
+                        credential.baseUrl === "https://publikhq.com/api/v1" &&
+                        me?.userId
+                      ) {
+                        await clearPublikAccountKey(me.userId);
+                        setPublikRefresh((value) => value + 1);
+                      }
+                    },
                     t`Could not disconnect this provider`,
-                  )
-                }
+                  );
+                }}
               />
+              {me?.userId ? (
+                <PublikAccountStatus
+                  userId={me.userId}
+                  refreshKey={publikRefresh}
+                  onReconnect={() => void connectPublik()}
+                />
+              ) : null}
+            ) : null}
+            {/* Models on the phone belong to the device, not to an account or a Space. */}
+            {target.scope === "account" && localAiEnabled() && canRunLocalModels() ? (
+              <SettingsGroup>
+                <SettingsRow
+                  key="on-this-phone"
+                  accessibilityRole="button"
+                  chevron="right"
+                  title={t`On this phone`}
+                  onPress={() => router.push("/on-this-phone")}
+                />
+              </SettingsGroup>
             ) : null}
           </>
         ) : null}
       </ScrollView>
+      <PublikSignInHost />
     </SafeAreaView>
   );
 }

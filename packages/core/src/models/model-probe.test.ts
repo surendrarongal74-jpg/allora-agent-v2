@@ -4,8 +4,26 @@ import {
   compatibleModelDiscovery,
   createModelProbe,
   initialModelProbeState,
+  isUnavailableCompatibleModel,
+  publikTier,
   sameCompatibleModelEndpoint,
 } from "./model-probe.js";
+
+describe("publik tiers and unavailable models", () => {
+  it("names only publik's tiers, never an exact model or a bare alias", () => {
+    expect(publikTier("publik-fast")).toBe("fast");
+    expect(publikTier("publik-balanced")).toBe("balanced");
+    expect(publikTier("publik-smart")).toBe("smart");
+    expect(publikTier("openai/gpt-6-sol")).toBeUndefined();
+    expect(publikTier("gpt-4o")).toBeUndefined();
+    expect(publikTier("toString")).toBeUndefined();
+  });
+
+  it("knows a typed model the server listed as not open yet", () => {
+    expect(isUnavailableCompatibleModel(" openai/gpt-6-sol ", ["openai/gpt-6-sol"])).toBe(true);
+    expect(isUnavailableCompatibleModel("openai/gpt-5", ["openai/gpt-6-sol"])).toBe(false);
+  });
+});
 
 describe("automatic compatible model discovery", () => {
   const baseUrl = "https://models.example.test/v1";
@@ -80,10 +98,25 @@ describe("model probe lifecycle", () => {
       apiKey: "fake-key",
     });
     expect(onChange.mock.calls).toEqual([
-      [{ models: [], baseUrl: null, probing: true }],
-      [{ models: [], baseUrl: "https://models.example.test/v1", probing: false }],
+      [{ models: [], unavailable: [], baseUrl: null, probing: true }],
+      [{ models: [], unavailable: [], baseUrl: "https://models.example.test/v1", probing: false }],
     ]);
     expect(onSuccess).toHaveBeenCalledWith([]);
+  });
+
+  it("keeps the models the server lists as not open yet", async () => {
+    const { controller, input, onChange, onSuccess } = setup();
+    const request = vi
+      .fn()
+      .mockResolvedValue({ models: ["publik-fast"], unavailable: ["openai/gpt-6-sol"] });
+    await controller.probe({ ...input, request });
+    expect(onChange).toHaveBeenLastCalledWith({
+      models: ["publik-fast"],
+      unavailable: ["openai/gpt-6-sol"],
+      baseUrl: "https://models.example.test/v1",
+      probing: false,
+    });
+    expect(onSuccess).toHaveBeenCalledWith(["publik-fast"]);
   });
 
   it.each(["provider", "key", "URL"])("ignores a result after the %s changes", async () => {
@@ -118,7 +151,12 @@ describe("model probe lifecycle", () => {
     const second = controller.probe({ ...input, request: () => current.promise });
     old.resolve({ models: ["old-model"] });
     await first;
-    expect(onChange).toHaveBeenLastCalledWith({ models: [], baseUrl: null, probing: true });
+    expect(onChange).toHaveBeenLastCalledWith({
+      models: [],
+      unavailable: [],
+      baseUrl: null,
+      probing: true,
+    });
     expect(onSuccess).not.toHaveBeenCalled();
     current.resolve({ models: ["current-model"] });
     await second;

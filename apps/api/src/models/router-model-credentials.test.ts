@@ -905,16 +905,16 @@ describe("model disconnect", () => {
     email: "user@rakazo.test",
     isDeploymentOwner: true,
   } satisfies Actor;
-  const connection = (id: string) => ({
+  const connection = (id: string, provider = "openai-codex") => ({
     id,
     userId: actor.userId,
-    provider: "openai-codex",
+    provider,
     label: id,
     secretId: `${id}-secret`,
   });
 
-  function disconnectDeps() {
-    const connections = [connection("personal"), connection("work")];
+  function disconnectDeps(provider = "openai-codex") {
+    const connections = [connection("personal", provider), connection("work", provider)];
     const tx = {
       $queryRaw: vi.fn(async () => [{ bypass: null }]),
       userModelRoleChoice: { deleteMany: vi.fn(async () => ({ count: 1 })) },
@@ -928,8 +928,16 @@ describe("model disconnect", () => {
       secret: { deleteMany: vi.fn(async () => ({ count: 1 })) },
     };
     const cancelProvider = vi.fn(async () => undefined);
+    // Every table the disconnect reads or writes, so a test can say which ones it leaves alone.
+    const touched = new Set<string>();
+    const watched = new Proxy(tx, {
+      get(target, key, receiver) {
+        touched.add(String(key));
+        return Reflect.get(target, key, receiver);
+      },
+    });
     const deps = {
-      prisma: { $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)) },
+      prisma: { $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(watched)) },
       oauthLogins: { cancelProvider },
       env: {
         defaultProvider: "fake",
@@ -951,8 +959,34 @@ describe("model disconnect", () => {
         }),
         { prefix: "/rpc", context: { actor } },
       );
-    return { tx, cancelProvider, call };
+    return { tx, cancelProvider, call, touched };
   }
+
+  it("switching publik accounts changes only that connection, never chats, memory, bots or MCP", async () => {
+    const { tx, call, touched } = disconnectDeps("openai-compatible");
+    expect((await call({ provider: "openai-compatible", credentialId: "work" })).status).toBe(200);
+    // The setting and voice tables are only read, to see whether the key is still used there.
+    expect([...touched].filter((table) => !table.startsWith("$")).sort()).toEqual([
+      "secret",
+      "spaceModelRoleChoice",
+      "spaceSettingOverride",
+      "userModelCredential",
+      "userModelRoleChoice",
+      "userVoiceCredential",
+    ]);
+    // Every row it removes is the signed-in person's own.
+    for (const remove of [
+      tx.userModelRoleChoice.deleteMany,
+      tx.spaceModelRoleChoice.deleteMany,
+      tx.userModelCredential.deleteMany,
+    ])
+      expect(remove).toHaveBeenCalledWith({
+        where: expect.objectContaining({ userId: actor.userId }),
+      });
+    expect(tx.secret.deleteMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: "work-secret" },
+    });
+  });
 
   it("removes one connection and its rows, keeping the other account's", async () => {
     const { tx, cancelProvider, call } = disconnectDeps();

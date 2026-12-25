@@ -105,6 +105,28 @@ that it approved or published the app. Check Publishing overview and Production
 in Play Console after submission, and inspect the new bundle's optimization
 scores once processed. Managed publishing can delay release after approval.
 
+## Optional publik account sign-in
+
+To offer **Sign in with publik** in Settings → Models, register ALLORA as an app
+with publik and configure these Expo build-time variables for both preview and
+production builds:
+
+- `EXPO_PUBLIC_PUBLIK_APP_SLUG`: the ALLORA app slug issued/approved by publik.
+- `EXPO_PUBLIC_PUBLIK_APP_TOKEN`: the public app-registration token issued for
+  ALLORA (the `pat_...` app token). This is designed to be embedded in the app
+  bundle by publik's mobile SDK; it is not a user's personal model key. Never
+  reuse AntiChat's app token or commit a token issued to another app.
+
+The flow is optional and starts only when the signed-in ALLORA user taps the
+publik row. The claim page is shown in an in-app WebView. Each ALLORA user gets a
+separate install identity and the resulting publik key is saved through the
+server's existing encrypted model-credential storage. The connection does not
+replace ALLORA sign-in or change the user's default model.
+
+If these variables are absent, ordinary ALLORA sign-in, local models and other
+model providers continue to work; the publik sign-in action reports that the
+build is not configured.
+
 ## Android APK
 
 Android users should install [ALLORA from Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).

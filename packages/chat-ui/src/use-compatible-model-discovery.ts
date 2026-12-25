@@ -14,12 +14,13 @@ type DiscoveryRequest = NonNullable<ReturnType<typeof compatibleModelDiscovery>>
 export function useCompatibleModelDiscovery(
   draft: DiscoveryDraft | null,
   options: {
-    request: (input: DiscoveryRequest) => Promise<{ models: string[] }>;
+    request: (input: DiscoveryRequest) => Promise<{ models: string[]; unavailable?: string[] }>;
     onModels: (models: string[]) => void;
     errorMessage: (error: unknown) => string;
   },
 ) {
-  const [{ models: probeModels, probing }, setProbe] = useState(initialModelProbeState);
+  const [{ models: probeModels, unavailable: probeUnavailable, probing }, setProbe] =
+    useState(initialModelProbeState);
   const [modelProbe] = useState(() => createModelProbe(setProbe));
   const [probeError, setProbeError] = useState<string | null>(null);
   const [resetRevision, setResetRevision] = useState(0);
@@ -55,6 +56,7 @@ export function useCompatibleModelDiscovery(
     modelProbe,
     probeError,
     probeModels,
+    probeUnavailable,
     probing,
     resetOpenAiCompatibleProbe,
   };

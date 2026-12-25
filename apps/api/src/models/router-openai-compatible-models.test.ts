@@ -72,9 +72,9 @@ describe("OpenAI-compatible model probes", () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () =>
       Response.json({ data: [{ id: "test-model" }] }),
     );
-    const probe = adapters.probeOpenAiCompatibleModels;
-    vi.spyOn(adapters, "probeOpenAiCompatibleModels").mockImplementation((input, _, signal, opts) =>
-      probe(input, fetch, signal, opts),
+    const probe = adapters.probeOpenAiCompatibleModelList;
+    vi.spyOn(adapters, "probeOpenAiCompatibleModelList").mockImplementation(
+      (input, _, signal, opts) => probe(input, fetch, signal, opts),
     );
     const deps = {
       prisma: {
@@ -132,7 +132,7 @@ describe("OpenAI-compatible model probes", () => {
 
     await expect(
       client.models.probeOpenAiCompatible({ baseUrl: presetUrl, credentialId: "cred-1" }),
-    ).resolves.toEqual({ models: ["test-model"] });
+    ).resolves.toEqual({ models: ["test-model"], unavailable: [] });
 
     expect(findCredentials).not.toHaveBeenCalled();
     expect(load).not.toHaveBeenCalled();
@@ -148,7 +148,7 @@ describe("OpenAI-compatible model probes", () => {
 
     await expect(
       client.models.probeOpenAiCompatible({ baseUrl: "https://api.concentrate.ai/v1" }),
-    ).resolves.toEqual({ models: ["test-model"] });
+    ).resolves.toEqual({ models: ["test-model"], unavailable: [] });
   });
 
   it("tells the member the server could not be reached", async () => {
@@ -206,7 +206,7 @@ describe("OpenAI-compatible model probes", () => {
   it("does not inject the connection transport into non-Ollama probes", async () => {
     const { client } = fixture();
     await client.models.probeOpenAiCompatible({ baseUrl });
-    expect(adapters.probeOpenAiCompatibleModels).toHaveBeenCalledWith(
+    expect(adapters.probeOpenAiCompatibleModelList).toHaveBeenCalledWith(
       expect.anything(),
       undefined,
       undefined,
@@ -228,7 +228,7 @@ describe("OpenAI-compatible model probes", () => {
       select: { id: true, ciphertext: true },
     });
     expect(load).toHaveBeenCalledWith("fake-ciphertext", "secret-1");
-    expect(response).toEqual({ models: ["test-model"] });
+    expect(response).toEqual({ models: ["test-model"], unavailable: [] });
     expect(JSON.stringify(response)).not.toContain("fake-saved-key");
   });
 
@@ -297,7 +297,7 @@ describe("OpenAI-compatible model probes", () => {
     expect(headers.get("x-api-key")).toBe("fake-saved-key");
     expect(headers.get("anthropic-version")).toBe("2023-06-01");
     expect(headers.get("authorization")).toBeNull();
-    expect(response).toEqual({ models: ["test-model"] });
+    expect(response).toEqual({ models: ["test-model"], unavailable: [] });
   });
 
   it("never uses another user's credential id for probe secrets", async () => {
@@ -433,6 +433,7 @@ describe("OpenAI-compatible model probes", () => {
       else load.mockResolvedValue('{"kind":"openai_compatible"}');
       await expect(client.models.probeOpenAiCompatible({ baseUrl })).resolves.toEqual({
         models: ["test-model"],
+        unavailable: [],
       });
       expect(fetch.mock.calls[0]?.[1]?.headers).not.toHaveProperty("Authorization");
     },
@@ -456,7 +457,7 @@ describe("OpenAI-compatible model probes", () => {
     });
     await expect(
       client.models.probeOpenAiCompatible({ baseUrl, apiKey: "fake-typed-key" }),
-    ).resolves.toEqual({ models: ["test-model"] });
+    ).resolves.toEqual({ models: ["test-model"], unavailable: [] });
     expect(fetch).toHaveBeenCalledOnce();
   });
 

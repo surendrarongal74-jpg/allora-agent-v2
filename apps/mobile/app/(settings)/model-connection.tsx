@@ -128,6 +128,7 @@ export default function ModelConnection() {
     modelProbe,
     probeError,
     probeModels,
+    probeUnavailable,
     probing,
     resetOpenAiCompatibleProbe,
   } = useCompatibleModelDiscovery(
@@ -572,6 +573,7 @@ export default function ModelConnection() {
       enabledModelIds={enabledModelIds}
       setEnabledModelIds={setEnabledModelIds}
       probeModels={probeModels}
+      probeUnavailable={probeUnavailable}
       showAdvanced={showAdvanced}
       onToggleAdvanced={toggleAdvanced}
       headerRows={visibleHeaderRows}
