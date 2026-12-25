@@ -377,6 +377,7 @@ export default function Models() {
             ) : null}
             {/* Connections are the account's in every Space, so a Space's override lists only its models. */}
             {target.scope === "account" ? (
+              <>
               <ModelProviders
                 catalog={catalog}
                 credentials={credentials}
@@ -419,6 +420,7 @@ export default function Models() {
                   onReconnect={() => void connectPublik()}
                 />
               ) : null}
+              </>
             ) : null}
             {/* Models on the phone belong to the device, not to an account or a Space. */}
             {target.scope === "account" && localAiEnabled() && canRunLocalModels() ? (
