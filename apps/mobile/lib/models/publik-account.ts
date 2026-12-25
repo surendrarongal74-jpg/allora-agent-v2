@@ -54,12 +54,34 @@ function secureKey(userId: string, suffix: string): string {
 }
 
 /** Install IDs identify an installation; they are not authentication secrets. */
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+function isInstallId(value: string | null): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+/**
+ * A lowercase RFC 4122 v4 UUID, which publik requires for install_id. Hermes on Android has no
+ * crypto.randomUUID, so build one from getRandomValues when present, else from Math.random.
+ */
 function newInstallId(): string {
-  const cryptoApi = globalThis.crypto;
+  const cryptoApi = globalThis.crypto as
+    | { randomUUID?: () => string; getRandomValues?: (array: Uint8Array) => Uint8Array }
+    | undefined;
   if (cryptoApi && typeof cryptoApi.randomUUID === "function") {
-    return cryptoApi.randomUUID().toLowerCase();
+    const id = cryptoApi.randomUUID().toLowerCase();
+    if (isInstallId(id)) return id;
   }
-  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
+  const bytes = new Uint8Array(16);
+  if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
+    cryptoApi.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 function safePublikUrl(value: unknown, pathPrefix: string): string | null {
@@ -143,7 +165,9 @@ async function provision(userId: string): Promise<PendingInstall> {
   }
 
   const idKey = secureKey(userId, "install-id");
-  let installId = (await SecureStore.getItemAsync(idKey)) ?? newInstallId();
+  // Earlier builds could save an install id that is not a UUID; publik refuses those.
+  const savedInstallId = await SecureStore.getItemAsync(idKey);
+  let installId = isInstallId(savedInstallId) ? savedInstallId : newInstallId();
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const { response, body } = await fetchPublikJson("/api/v1/installs", {
