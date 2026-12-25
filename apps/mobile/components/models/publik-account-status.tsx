@@ -22,9 +22,11 @@ function resetLabel(value: unknown, locale: string): string | undefined {
 /** Shows only the current plan/usage percentage; never exposes wallet amounts or the API key. */
 export function PublikAccountStatus({
   userId,
+  refreshKey = 0,
   onReconnect,
 }: {
   userId: string;
+  refreshKey?: number;
   onReconnect: () => void;
 }) {
   const { t, i18n } = useLingui();
@@ -51,7 +53,7 @@ export function PublikAccountStatus({
     return () => {
       current = false;
     };
-  }, [userId]);
+  }, [userId, refreshKey]);
 
   if (loading) {
     return (
