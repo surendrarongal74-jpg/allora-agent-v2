@@ -24,8 +24,8 @@ setenv() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo
 # ALLORA_IMAGE / ALLORA_COMPUTER_IMAGE / ALLORA_IMAGE_TAG (e.g. a commit sha, or
 # ALLORA_IMAGE=ghcr.io/elie222/rakazo/app to go back to upstream).
 OWNER="$(echo "${GITHUB_REPOSITORY:-surendrarongal74-jpg/allora-agent}" | cut -d/ -f1 | tr '[:upper:]' '[:lower:]')"
-APP_IMAGE="${ALLORA_IMAGE:-ghcr.io/$OWNER/allora-app}"
-COMPUTER_IMAGE="${ALLORA_COMPUTER_IMAGE:-ghcr.io/$OWNER/allora-computer}"
+APP_IMAGE="${ALLORA_IMAGE:-ghcr.io/$OWNER/allora-v2-app}"
+COMPUTER_IMAGE="${ALLORA_COMPUTER_IMAGE:-ghcr.io/$OWNER/allora-v2-computer}"
 IMAGE_TAG="${ALLORA_IMAGE_TAG:-latest}"
 setenv RAKAZO_IMAGE "$APP_IMAGE"
 setenv RAKAZO_IMAGE_TAG "$IMAGE_TAG"
