@@ -18,7 +18,7 @@ import { offeredPublikModelIds } from "./publik-models";
 
 const PUBLIK_ORIGIN = "https://publikhq.com";
 const PUBLIK_BASE_URL = `${PUBLIK_ORIGIN}/api/v1`;
-const APP_SLUG = "allora";
+const APP_SLUG = (process.env.EXPO_PUBLIC_PUBLIK_APP_SLUG ?? "").trim();
 const APP_TOKEN = (process.env.EXPO_PUBLIC_PUBLIK_APP_TOKEN ?? "").trim();
 const REQUEST_TIMEOUT_MS = 15_000;
 const CLAIM_POLL_MS = 3_000;
@@ -130,9 +130,9 @@ async function savePending(userId: string, value: PendingInstall): Promise<void>
 }
 
 async function provision(userId: string): Promise<PendingInstall> {
-  if (!APP_TOKEN.startsWith("pat_")) {
+  if (!APP_TOKEN.startsWith("pat_") || !APP_SLUG) {
     throw new Error(
-      "Sign in with publik is not configured for this ALLORA build. The developer must set EXPO_PUBLIC_PUBLIK_APP_TOKEN.",
+      "Sign in with publik is not configured for this ALLORA build. The developer must set EXPO_PUBLIC_PUBLIK_APP_TOKEN and EXPO_PUBLIC_PUBLIK_APP_SLUG.",
     );
   }
 
