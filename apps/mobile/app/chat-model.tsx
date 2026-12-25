@@ -15,6 +15,7 @@ import { executionModeChoice, localChatModelChoice } from "../lib/local-ai/chat/
 import type { ExecutionMode } from "../lib/local-ai/chat/execution-mode";
 import { useExecutionMode, useLocalChatModel } from "../lib/local-ai/chat/use-local-chat";
 import { isInstalled } from "../lib/local-ai/engine/model-state";
+import { localAiEnabled } from "../lib/local-ai/release/feature-flag";
 import { usePhoneModels } from "../lib/local-ai/screens/use-phone-models";
 import { rpcQuery, useSave } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
@@ -124,7 +125,7 @@ function useLocalModelSection() {
   const { phone, rows } = usePhoneModels();
   const mode = useExecutionMode();
   const selected = useLocalChatModel();
-  if (!phone) return null;
+  if (!phone || !localAiEnabled()) return null;
   const installed = rows.filter((row) => isInstalled(row.state));
   const modes: { key: ExecutionMode; label: string }[] = [
     { key: "cloud", label: t`Cloud` },

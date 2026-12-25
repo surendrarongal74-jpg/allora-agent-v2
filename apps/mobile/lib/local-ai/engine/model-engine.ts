@@ -361,6 +361,11 @@ export class LocalModelEngine {
     }
   }
 
+  /** The app is in front, as last told by `setForeground`. */
+  get inForeground(): boolean {
+    return this.inFront;
+  }
+
   /**
    * The OS is short of memory. Frees what `reactToLowMemory` says, in its order; a chat model released
    * twice inside its window is no longer picked automatically and the next smaller one is named.
@@ -452,6 +457,7 @@ export class LocalModelEngine {
    * The app came to the front or left it. Being closed in the background (swiped away, or memory
    * reclaimed by the OS) is not a crash, so an answer is only marked while the app is in front.
    */
+
   async setForeground(inFront: boolean): Promise<void> {
     this.inFront = inFront;
     if (inFront) await this.markAnswer();

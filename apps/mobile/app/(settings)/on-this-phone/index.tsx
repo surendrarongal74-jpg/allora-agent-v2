@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { formatFileSize } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
+import { useState } from "react";
 import type { AlertButton } from "react-native";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +16,8 @@ import type { ModelState } from "../../../lib/local-ai/engine/model-state";
 import type { PhoneModels } from "../../../lib/local-ai/engine/phone-engine";
 import { removeLocalData } from "../../../lib/local-ai/engine/phone-engine";
 import type { ModelFit } from "../../../lib/local-ai/policy/model-list";
+import type { BenchmarkSummary } from "../../../lib/local-ai/release/benchmark";
+import { runBenchmark } from "../../../lib/local-ai/release/benchmark";
 import type { ModelAction } from "../../../lib/local-ai/screens/model-actions";
 import { modelActions } from "../../../lib/local-ai/screens/model-actions";
 import type { PhoneModelRow } from "../../../lib/local-ai/screens/use-phone-models";
@@ -30,6 +33,38 @@ export default function OnThisPhone() {
   const stacked = useStackedSettings();
   const { phone, opening, error, rows } = usePhoneModels();
   const size = (bytes: number) => formatFileSize(bytes, i18n.locale);
+  const [benchmark, setBenchmark] = useState<{
+    running: boolean;
+    summary: BenchmarkSummary | null;
+  }>({ running: false, summary: null });
+  const modelInUse = rows.some((row) => row.state.status === "ready");
+
+  function startBenchmark(models: PhoneModels) {
+    if (benchmark.running) return;
+    setBenchmark({ running: true, summary: null });
+    void bestEffort(
+      "benchmark the local model",
+      runBenchmark({ engine: models.engine, now: Date.now }).then(
+        (summary) => setBenchmark({ running: false, summary }),
+        (error: unknown) => {
+          setBenchmark({ running: false, summary: null });
+          throw error;
+        },
+      ),
+    );
+  }
+
+  function benchmarkDetail(summary: BenchmarkSummary | null): string | undefined {
+    if (!summary) return undefined;
+    if (summary.runs === 0) return t`The benchmark could not finish.`;
+    const parts: string[] = [];
+    if (summary.loadMs !== undefined) parts.push(t`Load ${Math.round(summary.loadMs)} ms`);
+    if (summary.firstTokenMs !== undefined)
+      parts.push(t`First word ${Math.round(summary.firstTokenMs)} ms`);
+    if (summary.tokensPerSecond !== undefined)
+      parts.push(t`${summary.tokensPerSecond.toFixed(1)} tokens/s`);
+    return parts.join(" · ");
+  }
 
   const fitLabel = (fit: ModelFit) => {
     if (fit.level === "too_large") return t`Needs a ${fit.needsRamGb} GB phone`;
@@ -218,6 +253,21 @@ export default function OnThisPhone() {
                 onPress={() => choose(phone, row)}
               />
             ))}
+          </SettingsGroup>
+        ) : null}
+        {phone && (modelInUse || benchmark.running || benchmark.summary) ? (
+          <SettingsGroup>
+            <SettingsRow
+              key="benchmark"
+              accessibilityRole="button"
+              title={t`Run benchmark`}
+              detail={benchmarkDetail(benchmark.summary)}
+              trailing={
+                benchmark.running ? <ActivityIndicator color={native.secondaryLabel} /> : undefined
+              }
+              disabled={benchmark.running}
+              onPress={() => startBenchmark(phone)}
+            />
           </SettingsGroup>
         ) : null}
         {phone ? (

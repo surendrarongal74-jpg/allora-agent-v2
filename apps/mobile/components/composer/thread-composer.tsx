@@ -108,6 +108,8 @@ type ThreadComposerProps = {
   onEmptied?: () => void;
   /** The chat's model, shown in the box when the person turned the model picker on. */
   model?: ComposerModel;
+  /** Set while an answer is being written on this phone: the send button becomes Stop. */
+  stop?: () => void;
 };
 
 export function ThreadComposer({
@@ -131,6 +133,7 @@ export function ThreadComposer({
   onSlashAction,
   onEmptied,
   model,
+  stop,
 }: ThreadComposerProps) {
   const tokens = useMobileTokens();
   // A mention is plain text in the link blue; it turns bold while a backspace has it selected.
@@ -510,12 +513,29 @@ export function ThreadComposer({
         setSlashQuery(null);
         break;
       case "send":
-        if (!sendBlocked) sendOrFinish();
+        if (!sendBlocked && !stop) sendOrFinish();
         break;
     }
   }
 
-  const sendButton = (
+  const sendButton = stop ? (
+    <LiquidPressable
+      accessibilityRole="button"
+      accessibilityLabel={t`Stop`}
+      hitSlop={pillHitSlop}
+      onPress={stop}
+      stretch={0.12}
+      style={{ marginBottom: pillInset }}
+    >
+      <GlassSurface
+        tint={glassBrand.fill}
+        style={composerPillStyle}
+        fallbackStyle={{ backgroundColor: glassBrand.fill }}
+      >
+        <NativeSymbol ios="stop.fill" android="stop" size={13} color={glassBrand.foreground} />
+      </GlassSurface>
+    </LiquidPressable>
+  ) : (
     <LiquidPressable
       accessibilityRole="button"
       accessibilityLabel={t`Send`}
@@ -925,7 +945,7 @@ export function ThreadComposer({
                   </View>
                 </Pressable>
               )}
-              {!canSend && botId && !onCall ? (
+              {!canSend && botId && !onCall && !stop ? (
                 <LiquidPressable
                   accessibilityRole="button"
                   accessibilityLabel={t`Call`}

@@ -4,7 +4,9 @@ import type { DeviceProfile } from "../device/device-types";
 import type { LocalModelEngine } from "../engine/model-engine";
 import { isInstalled } from "../engine/model-state";
 import { bestChoiceFor } from "../policy/select-model";
-import type { LocalChatMessage } from "../runtime/local-model-runtime";
+import type { RecordGeneration } from "../release/metrics";
+import { startGenerationTimer } from "../release/metrics";
+import type { LocalChatMessage, LocalGenerateResult } from "../runtime/local-model-runtime";
 import type { LocalModelCapabilities } from "./capabilities";
 import { capabilitiesOf } from "./capabilities";
 import { fitToContext } from "./context-window";
@@ -34,7 +36,8 @@ export class LocalChatError extends Error {
 type ChatEngine = Pick<
   LocalModelEngine,
   "stateOf" | "load" | "unload" | "generate" | "loadedModelId"
->;
+> &
+  Partial<Pick<LocalModelEngine, "inForeground">>;
 
 export type LocalChatSessionOptions = {
   engine: ChatEngine;
@@ -47,6 +50,8 @@ export type LocalChatSessionOptions = {
   replyTokens?: number;
   temperature?: number;
   now?: () => number;
+  /** Receives how each answer performed; it stays on the phone. */
+  recordGeneration?: RecordGeneration;
 };
 
 export type LocalReply = {
@@ -65,6 +70,8 @@ export class LocalChatSession {
   private modelId: string | null = null;
   private contextTokens = 0;
   private running: AbortController | null = null;
+  /** How long the last load took, until the answer it was for records it. */
+  private lastLoadMs: number | undefined;
 
   constructor(private readonly options: LocalChatSessionOptions) {}
 
@@ -93,7 +100,10 @@ export class LocalChatSession {
     this.stop();
     if (engine.loadedModelId && engine.loadedModelId !== modelId) await engine.unload();
     this.modelId = null;
+    const now = this.options.now ?? Date.now;
+    const loadStarted = now();
     const outcome = await engine.load(modelId);
+    this.lastLoadMs = outcome.kind === "loaded" ? now() - loadStarted : undefined;
     if (outcome.kind === "not_installed") throw new LocalChatError("not_installed");
     if (outcome.kind === "failed") {
       switch (outcome.reason) {
@@ -130,7 +140,22 @@ export class LocalChatSession {
     if (!modelId) throw new LocalChatError("not_installed", "No local model is selected");
     if (this.running) throw new LocalChatError("generation_failed", "An answer is being written");
     // The phone may have unloaded the model while the app was in the background.
+    this.lastLoadMs = undefined;
     if (engine.loadedModelId !== modelId) await this.selectModel(modelId);
+    const timing = startGenerationTimer(now, modelId, this.lastLoadMs);
+    this.lastLoadMs = undefined;
+    let backgrounded = engine.inForeground === false;
+    const record = (outcome: "ok" | "stopped" | "timeout" | "error", usage?: Usage) => {
+      backgrounded ||= engine.inForeground === false;
+      this.options.recordGeneration?.(
+        timing.finish({
+          outcome,
+          ...(outcome === "error" ? { errorCode: "generation_failed" } : {}),
+          backgrounded,
+          ...usage,
+        }),
+      );
+    };
 
     const controller = new AbortController();
     this.running = controller;
@@ -151,7 +176,7 @@ export class LocalChatSession {
       });
 
       let written = "";
-      let result: { text: string; stopped: boolean };
+      let result: LocalGenerateResult;
       try {
         result = await engine.generate(
           {
@@ -161,6 +186,8 @@ export class LocalChatSession {
             signal: controller.signal,
           },
           (piece) => {
+            timing.token();
+            backgrounded ||= engine.inForeground === false;
             written += piece;
             onText(piece);
           },
@@ -168,6 +195,7 @@ export class LocalChatSession {
       } catch (error) {
         if (!controller.signal.aborted) {
           await this.save(conversation, modelId, now());
+          record("error");
           throw new LocalChatError(
             "generation_failed",
             error instanceof Error ? error.message : String(error),
@@ -185,6 +213,7 @@ export class LocalChatSession {
         ...(stopped ? { stopped: true } : {}),
       });
       await this.save(conversation, modelId, now());
+      record(timedOut ? "timeout" : stopped ? "stopped" : "ok", result.usage);
       if (timedOut) throw new LocalChatError("timeout");
       return { text: gated.text, stopped, refusedToolCalls: gated.refused };
     } finally {
@@ -197,6 +226,8 @@ export class LocalChatSession {
     return this.options.store.save({ ...conversation, modelId, updatedAt: now });
   }
 }
+
+type Usage = { promptTokens: number; completionTokens: number };
 
 const toChatMessages = (conversation: Conversation): LocalChatMessage[] =>
   conversation.messages.map(({ role, content }) => ({ role, content }));

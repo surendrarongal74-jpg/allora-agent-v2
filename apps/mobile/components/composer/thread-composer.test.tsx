@@ -918,6 +918,20 @@ describe("thread composer isolation", () => {
     expect(composer.current!.snapshot().mentions).toEqual([bot]);
   });
 
+  it("turns the send button into Stop while an answer is written on the phone", () => {
+    const stop = vi.fn();
+    render({ stop });
+    type("A message");
+
+    expect(container.querySelector(labelled("Send"))).toBeNull();
+    expect(container.querySelector(labelled("Call"))).toBeNull();
+    press("Stop");
+    press("Hardware Enter");
+
+    expect(stop).toHaveBeenCalledOnce();
+    expect(props.send).not.toHaveBeenCalled();
+  });
+
   it("sends a draft on hardware Enter", () => {
     type("A message");
 

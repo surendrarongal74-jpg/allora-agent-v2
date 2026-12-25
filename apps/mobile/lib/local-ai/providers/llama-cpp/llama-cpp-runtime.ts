@@ -52,7 +52,14 @@ export function createLlamaCppRuntime(library: LlamaLibrary): LocalModelRuntime 
             if (data.token) onText(data.token);
           },
         );
-        return { text: result.text, stopped: result.interrupted || request.signal.aborted };
+        return {
+          text: result.text,
+          stopped: result.interrupted || request.signal.aborted,
+          usage: {
+            promptTokens: result.tokens_evaluated,
+            completionTokens: result.tokens_predicted,
+          },
+        };
       } finally {
         request.signal.removeEventListener("abort", stop);
       }
