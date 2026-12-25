@@ -28,6 +28,7 @@ import { SpaceBotsModel } from "../../components/settings/space-bots-model";
 import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
+import { connectPublikAccount } from "../../lib/models/publik-account";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import type { ModelConnectionRequest } from "../../lib/models/model-connection-request";
@@ -40,7 +41,7 @@ import { closeModelPicker, openModelPicker } from "../../lib/models/model-picker
 import { native, useThemedStyles } from "../../lib/native/native";
 import type { SaveSend } from "../../lib/query/query";
 import { queryClient, rpcQuery, useSave } from "../../lib/query/query";
-import { ACCOUNT_SETTINGS, settingsTarget } from "../../lib/query/settings-target";
+import { ACCOUNT_SETTINGS, settingsRpc, settingsTarget } from "../../lib/query/settings-target";
 
 const noModels: MobileModel[] = [];
 const noCredentials: MobileModelCredential[] = [];
@@ -59,6 +60,7 @@ export default function Models() {
   const styles = useThemedStyles(createModelsStyles);
   const router = useRouter();
   const { t } = useLingui();
+  const accountRpc = useMemo(() => settingsRpc(ACCOUNT_SETTINGS), []);
   const me =
     useQuery({ ...rpcQuery("me", undefined, spaceId), enabled: false }, queryClient).data ?? null;
   const catalog =
@@ -78,6 +80,7 @@ export default function Models() {
   const mediaRead = rpcQuery("models/media", { scope: target.scope }, spaceId);
   const media = useQuery({ ...mediaRead, enabled: false }, queryClient).data ?? null;
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [publikConnecting, setPublikConnecting] = useState(false);
   const openedRef = useRef(false);
   const pickerRequestRef = useRef<string | null>(null);
   const connectionRequestRef = useRef<string | null>(null);
@@ -265,6 +268,19 @@ export default function Models() {
     connectionChange.run({ action, failure });
   }
 
+  async function connectPublik() {
+    if (!me?.userId || publikConnecting) return;
+    setPublikConnecting(true);
+    try {
+      await connectPublikAccount(me.userId, accountRpc);
+      await load();
+    } catch (err) {
+      setLoadError(errorText(err, t`Could not connect publik`));
+    } finally {
+      setPublikConnecting(false);
+    }
+  }
+
   // Only the first visit waits; a revisit paints what it saw last and refreshes behind it.
   if (
     (!me || (me.needsModel && target.scope === "account" && credentials === noCredentials)) &&
@@ -353,12 +369,14 @@ export default function Models() {
               />
             ) : null}
             {/* Connections are the account's in every Space, so a Space's override lists only its models. */}
-            {target.scope === "account" && !firstConnection ? (
+            {target.scope === "account" ? (
               <ModelProviders
                 catalog={catalog}
                 credentials={credentials}
                 onManage={manage}
                 onAdd={addProvider}
+                onConnectPublik={() => void connectPublik()}
+                publikConnecting={publikConnecting}
                 onRename={(credential, label) =>
                   changeConnection(
                     (send) => send("models/rename", { credentialId: credential.id, label }),
