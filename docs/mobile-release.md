@@ -33,6 +33,16 @@ your own branded build, use your own Expo and store accounts.
    Keep these variables set for both `expo prebuild` and the native Xcode/EAS
    build (or in a local untracked `.env`), because `expo-constants` evaluates
    `app.config.ts` again during the native build phase.
+
+5. To enable the optional **Sign in with publik** connection in the Expo app,
+   register ALLORA as its own app with publik and set
+   `EXPO_PUBLIC_PUBLIK_APP_TOKEN` in the EAS environment used for the build.
+   The app token is a public installation identifier and is bundled into the
+   client by design; use ALLORA's own token, never another app's token. Do not
+   put a publik user API key or any user's `pk_` installation key in this
+   variable. The user-specific key is provisioned at runtime, held temporarily
+   in Expo SecureStore, and saved through ALLORA's encrypted model-credential
+   API. Sign-in is optional and does not replace the ALLORA account.
 5. Before a native iOS or Android build, run
    `pnpm --filter @rakazo/mobile exec expo install --check`. Attachment pickers
    and other Expo native modules must match the SDK. Use
