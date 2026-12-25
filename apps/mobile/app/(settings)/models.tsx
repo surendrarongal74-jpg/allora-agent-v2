@@ -18,6 +18,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MediaModelSettings } from "../../components/models/media-model-settings";
 import { ModelProviders } from "../../components/models/model-providers";
+import { PublikAccountStatus } from "../../components/models/publik-account-status";
 import type {
   ConnectableProvider,
   ModelConnectIntent,
@@ -29,7 +30,7 @@ import { SpaceBotsModel } from "../../components/settings/space-bots-model";
 import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
-import { connectPublikAccount } from "../../lib/models/publik-account";
+import { clearPublikAccountKey, connectPublikAccount } from "../../lib/models/publik-account";
 import { PublikSignInHost } from "../../components/models/publik-sign-in";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
@@ -84,6 +85,7 @@ export default function Models() {
   const media = useQuery({ ...mediaRead, enabled: false }, queryClient).data ?? null;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [publikConnecting, setPublikConnecting] = useState(false);
+  const [publikRefresh, setPublikRefresh] = useState(0);
   const openedRef = useRef(false);
   const pickerRequestRef = useRef<string | null>(null);
   const connectionRequestRef = useRef<string | null>(null);
@@ -277,6 +279,7 @@ export default function Models() {
     try {
       await connectPublikAccount(me.userId, accountRpc);
       await load();
+      setPublikRefresh((value) => value + 1);
     } catch (err) {
       setLoadError(errorText(err, t`Could not connect publik`));
     } finally {
@@ -386,7 +389,10 @@ export default function Models() {
                     t`Could not update name`,
                   )
                 }
-                onDisconnect={(credential) =>
+                onDisconnect={(credential) => {
+                  if (credential.provider === OPENAI_COMPATIBLE_PROVIDER_ID && credential.baseUrl === "https://publikhq.com/api/v1" && me?.userId) {
+                    void clearPublikAccountKey(me.userId);
+                  }
                   changeConnection(
                     (send) =>
                       send("models/disconnect", {
@@ -394,9 +400,16 @@ export default function Models() {
                         credentialId: credential.id,
                       }),
                     t`Could not disconnect this provider`,
-                  )
-                }
+                  );
+                }}
               />
+              {me?.userId ? (
+                <PublikAccountStatus
+                  userId={me.userId}
+                  refreshKey={publikRefresh}
+                  onReconnect={() => void connectPublik()}
+                />
+              ) : null}
             ) : null}
             {/* Models on the phone belong to the device, not to an account or a Space. */}
             {target.scope === "account" && canRunLocalModels() ? (
