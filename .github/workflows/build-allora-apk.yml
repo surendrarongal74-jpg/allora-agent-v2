@@ -33,8 +33,9 @@ jobs:
       EXPO_PUBLIC_DEFAULT_SERVER_URL: ${{ inputs.server_url || 'https://5173-agrenfs23dnn3ep3o7n2dl55lm.instabox.tech' }}
       # Sign in with publik (Settings > Models). Both come from ALLORA's own publik app registration:
       # repo secret PUBLIK_APP_TOKEN (the pat_... app token) and repo variable PUBLIK_APP_SLUG.
-      EXPO_PUBLIC_PUBLIK_APP_TOKEN: ${{ secrets.PUBLIK_APP_TOKEN }}
-      EXPO_PUBLIC_PUBLIK_APP_SLUG: ${{ vars.PUBLIK_APP_SLUG || secrets.PUBLIK_APP_SLUG }}
+      # publik issues this pat_ token to be embedded in the app; it only mints capped keys for this app.
+      EXPO_PUBLIC_PUBLIK_APP_TOKEN: ${{ secrets.PUBLIK_APP_TOKEN || 'pat_allora-agent-v2_ommlukrshhofgi2myeloj5dknes8to63' }}
+      EXPO_PUBLIC_PUBLIK_APP_SLUG: ${{ vars.PUBLIK_APP_SLUG || 'allora-agent-v2' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
