@@ -24,7 +24,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const CLAIM_POLL_MS = 3_000;
 const CLAIM_TIMEOUT_MS = 10 * 60_000;
 
-type PublikWallet = {
+export type PublikWallet = {
   claim_state?: unknown;
   claim_url?: unknown;
   embed_url?: unknown;
