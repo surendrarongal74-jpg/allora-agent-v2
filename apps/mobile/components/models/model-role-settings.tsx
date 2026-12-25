@@ -344,7 +344,21 @@ export function ModelRoleSettings({
           ...(option.creditOfferingId ? { creditOfferingId: option.creditOfferingId } : {}),
           ...(option.credentialId ? { credentialId: option.credentialId } : {}),
         };
-        if (!current || !sameModelRoleChoice(current, picked)) void fill(slot, picked);
+        if (!current || !sameModelRoleChoice(current, picked)) {
+          const connection = connectionFor(picked);
+          if (connection?.baseUrl === "https://publikhq.com/api/v1") {
+            Alert.alert(
+              t`Use a publik model?`,
+              t`Each response may use your publik free trial, plan or credits. Usage depends on the model and the amount of text processed. You can review your usage in Settings → Models. Continue?`,
+              [
+                { text: t`Cancel`, style: "cancel" },
+                { text: t`Continue`, onPress: () => void fill(slot, picked) },
+              ],
+            );
+            return;
+          }
+          void fill(slot, picked);
+        }
       },
     };
   }
