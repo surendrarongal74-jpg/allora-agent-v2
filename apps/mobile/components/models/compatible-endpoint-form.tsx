@@ -1,7 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import type { useListSearch } from "@rakazo/chat-ui/hooks";
 import type { ModelApiProtocol, ModelHeaderRow } from "@rakazo/contracts";
-import { isUnlistedCompatibleModel, toggleEnabledModelId } from "@rakazo/core";
+import type { PublikTier } from "@rakazo/core";
+import {
+  isUnavailableCompatibleModel,
+  isUnlistedCompatibleModel,
+  publikTier,
+  toggleEnabledModelId,
+} from "@rakazo/core";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { native, useThemedStyles } from "../../lib/native/native";
@@ -36,6 +42,8 @@ type CompatibleEndpointFormProps = {
   enabledModelIds: string[];
   setEnabledModelIds: Dispatch<SetStateAction<string[]>>;
   probeModels: string[];
+  /** Listed by the server but not open yet. */
+  probeUnavailable: string[];
   showAdvanced: boolean;
   onToggleAdvanced: () => void;
   headerRows: ModelHeaderRow[];
@@ -65,6 +73,7 @@ export function CompatibleEndpointForm({
   enabledModelIds,
   setEnabledModelIds,
   probeModels,
+  probeUnavailable,
   showAdvanced,
   onToggleAdvanced,
   headerRows,
@@ -73,6 +82,16 @@ export function CompatibleEndpointForm({
 }: CompatibleEndpointFormProps) {
   const styles = useThemedStyles(createModelsStyles);
   const { t } = useLingui();
+  const tierNames: Record<PublikTier, string> = {
+    fast: t`ALLORA Fast`,
+    balanced: t`ALLORA Balanced`,
+    smart: t`ALLORA Smart`,
+  };
+  // A tier's name sits beside its id, since the model behind a tier can change.
+  const modelText = (id: string) => {
+    const tier = publikTier(id);
+    return tier ? `${id} · ${tierNames[tier]}` : id;
+  };
   const protocolChoices: { key: ModelApiProtocol; label: string }[] = [
     { key: "chat-completions", label: t`Chat Completions` },
     { key: "responses", label: t`Responses` },
@@ -105,7 +124,7 @@ export function CompatibleEndpointForm({
         <Text style={[styles.sectionTitle, { marginTop: 12 }]}>{t`Model`}</Text>
       )}
       {compatibleRows.includes(modelId) && !showModelPicker ? (
-        <Text style={styles.secondary}>{modelId}</Text>
+        <Text style={styles.secondary}>{modelText(modelId)}</Text>
       ) : null}
       {showModelPicker && search.showSearch ? (
         <ListSearchInput query={search.query} setQuery={search.setQuery} />
@@ -130,7 +149,7 @@ export function CompatibleEndpointForm({
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.modelLabel}>{entry}</Text>
+                <Text style={styles.modelLabel}>{modelText(entry)}</Text>
                 {entry === modelId ? <Checkmark /> : null}
               </Pressable>
               <NativeSwitch
@@ -186,7 +205,11 @@ export function CompatibleEndpointForm({
           ) : null}
         </>
       )}
-      {isUnlistedCompatibleModel(modelId, probeModels) ? (
+      {isUnavailableCompatibleModel(modelId, probeUnavailable) ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {t`This model is listed but not open yet. Messages to it fail until it opens.`}
+        </Text>
+      ) : isUnlistedCompatibleModel(modelId, probeModels) ? (
         <Text style={styles.secondary} accessibilityLiveRegion="polite">
           {t`The server didn’t list this model.`}
         </Text>

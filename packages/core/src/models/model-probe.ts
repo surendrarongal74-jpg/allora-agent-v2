@@ -13,6 +13,30 @@ export function isUnlistedCompatibleModel(modelId: string, models: readonly stri
   return Boolean(id && models.length && !models.includes(id));
 }
 
+/** A model the server lists but has not opened yet; every request to it fails until it opens. */
+export function isUnavailableCompatibleModel(
+  modelId: string,
+  unavailable: readonly string[],
+): boolean {
+  return unavailable.includes(modelId.trim());
+}
+
+/** publik's tiers, each named for how it answers; the model behind one can change. */
+const PUBLIK_TIERS = {
+  "publik-fast": "fast",
+  "publik-balanced": "balanced",
+  "publik-smart": "smart",
+} as const;
+
+export type PublikTier = (typeof PUBLIK_TIERS)[keyof typeof PUBLIK_TIERS];
+
+/** Which publik tier a model id is, for showing it beside the id; never in place of it. */
+export function publikTier(modelId: string): PublikTier | undefined {
+  return Object.hasOwn(PUBLIK_TIERS, modelId)
+    ? PUBLIK_TIERS[modelId as keyof typeof PUBLIK_TIERS]
+    : undefined;
+}
+
 /** A key can survive an edit only when it still targets the same endpoint. */
 export function sameCompatibleModelEndpoint(previous: string, next: string): boolean {
   if (previous.trim() === next.trim()) return true;
@@ -54,12 +78,15 @@ export function compatibleModelDiscovery(input: {
 
 export type ModelProbeState = {
   models: string[];
+  /** Listed by the server but not open yet. */
+  unavailable: string[];
   baseUrl: string | null;
   probing: boolean;
 };
 
 export const initialModelProbeState: ModelProbeState = {
   models: [],
+  unavailable: [],
   baseUrl: null,
   probing: false,
 };
@@ -78,21 +105,24 @@ export function createModelProbe(onChange: (state: ModelProbeState) => void) {
     async probe(options: {
       baseUrl: string;
       apiKey: string;
-      request: (input: { baseUrl: string; apiKey?: string }) => Promise<{ models: string[] }>;
+      request: (input: {
+        baseUrl: string;
+        apiKey?: string;
+      }) => Promise<{ models: string[]; unavailable?: string[] }>;
       onSuccess: (models: string[]) => void;
       onError: (error: unknown) => void;
     }) {
       const baseUrl = options.baseUrl.trim();
       if (!baseUrl) return;
       const requestRevision = ++revision;
-      onChange({ models: [], baseUrl: null, probing: true });
+      onChange({ models: [], unavailable: [], baseUrl: null, probing: true });
       try {
-        const { models } = await options.request({
+        const { models, unavailable = [] } = await options.request({
           baseUrl,
           apiKey: options.apiKey.trim() || undefined,
         });
         if (requestRevision !== revision) return;
-        onChange({ models, baseUrl, probing: false });
+        onChange({ models, unavailable, baseUrl, probing: false });
         options.onSuccess(models);
       } catch (error) {
         if (requestRevision !== revision) return;
