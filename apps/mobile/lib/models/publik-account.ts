@@ -11,7 +11,7 @@
 import { OPENAI_COMPATIBLE_PROVIDER_ID } from "@rakazo/contracts";
 import * as Application from "expo-application";
 import * as SecureStore from "expo-secure-store";
-import * as WebBrowser from "expo-web-browser";
+import { openPublikSignIn } from "../../components/models/publik-sign-in";
 import { Platform } from "react-native";
 import { rpc } from "../api/api";
 import { offeredPublikModelIds } from "./publik-models";
@@ -220,7 +220,10 @@ async function waitUntilClaimed(
   }
 
   // The user explicitly initiated this action. Open only publik's claim page.
-  await WebBrowser.openBrowserAsync(inAppClaimUrl(claimUrl));
+  const signIn = await openPublikSignIn(inAppClaimUrl(claimUrl));
+  if (signIn !== "done") {
+    throw new Error("Sign-in was closed before publik confirmed the account.");
+  }
 
   const deadline = Date.now() + CLAIM_TIMEOUT_MS;
   while (Date.now() < deadline) {
