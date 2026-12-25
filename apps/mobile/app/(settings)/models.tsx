@@ -390,15 +390,22 @@ export default function Models() {
                   )
                 }
                 onDisconnect={(credential) => {
-                  if (credential.provider === OPENAI_COMPATIBLE_PROVIDER_ID && credential.baseUrl === "https://publikhq.com/api/v1" && me?.userId) {
-                    void clearPublikAccountKey(me.userId);
-                  }
                   changeConnection(
-                    (send) =>
-                      send("models/disconnect", {
+                    async (send) => {
+                      await send("models/disconnect", {
                         provider: credential.provider,
                         credentialId: credential.id,
-                      }),
+                      });
+                      // Keep the local usage-status credential until the server has
+                      // confirmed that the encrypted model connection was removed.
+                      if (
+                        credential.provider === OPENAI_COMPATIBLE_PROVIDER_ID &&
+                        credential.baseUrl === "https://publikhq.com/api/v1" &&
+                        me?.userId
+                      ) {
+                        await clearPublikAccountKey(me.userId);
+                      }
+                    },
                     t`Could not disconnect this provider`,
                   );
                 }}
