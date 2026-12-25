@@ -14,6 +14,7 @@ import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 import { rpc } from "../api/api";
+import { offeredPublikModelIds } from "./publik-models";
 
 const PUBLIK_ORIGIN = "https://publikhq.com";
 const PUBLIK_BASE_URL = `${PUBLIK_ORIGIN}/api/v1`;
@@ -223,26 +224,6 @@ async function waitUntilClaimed(
     if (wallet.claim_state === "claimed") return wallet;
   }
   throw new Error("Sign-in was not completed. You can retry from ALLORA → Settings → Models.");
-}
-
-export function offeredPublikModelIds(body: Record<string, unknown>): string[] {
-  const entries = Array.isArray(body.data)
-    ? body.data
-    : Array.isArray(body.models)
-      ? body.models
-      : [];
-  const ids = entries.flatMap((entry) => {
-    if (!entry || typeof entry !== "object") return [];
-    const model = entry as { id?: unknown; available?: unknown };
-    if (typeof model.id !== "string" || !model.id.trim() || model.available === false) return [];
-    return [model.id.trim()];
-  });
-  const tiers = ["publik-balanced", "publik-fast", "publik-smart"].filter((id) =>
-    ids.includes(id),
-  );
-  // publik bare compatibility aliases can resolve to a tier rather than the named model.
-  const exact = ids.filter((id) => id.includes("/"));
-  return [...new Set([...tiers, ...exact])].slice(0, MAX_MODEL_IDS);
 }
 
 async function discoverModels(key: string): Promise<string[]> {
