@@ -29,6 +29,7 @@ import { LoadFailure } from "../../components/ui/load-failure";
 import type { MobileBot, MobileModel, MobileModelCredential } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
 import { connectPublikAccount } from "../../lib/models/publik-account";
+import { PublikSignInHost } from "../../components/models/publik-sign-in";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import type { ModelConnectionRequest } from "../../lib/models/model-connection-request";
@@ -398,6 +399,7 @@ export default function Models() {
           </>
         ) : null}
       </ScrollView>
+      <PublikSignInHost />
     </SafeAreaView>
   );
 }
