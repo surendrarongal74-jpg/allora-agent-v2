@@ -52,7 +52,8 @@ function props(compatibleRows: string[], enabledModelIds: string[], modelId = ""
     setModelId: () => {},
     discoverModels: () => {},
     probeError: null,
-    probeModels: [],
+    probeModels: [] as string[],
+    probeUnavailable: [] as string[],
     probing: false,
     selectionRevisionRef: { current: 0 },
     setEnabledModelIds: () => {},
@@ -224,5 +225,28 @@ it("counts the main model when the search hides it", async () => {
     expect(view.container.textContent).not.toContain("hidden by your search");
   } finally {
     await view.unmount();
+  }
+});
+
+it("names publik's tiers beside their ids and warns about a model not open yet", async () => {
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () =>
+    root.render(
+      <CompatibleModelFields
+        {...props(["publik-fast", "openai/gpt-5"], [], "openai/gpt-6-sol")}
+        probeModels={["publik-fast", "openai/gpt-5"]}
+        probeUnavailable={["openai/gpt-6-sol"]}
+      />,
+    ),
+  );
+  try {
+    expect(visibleRows(container)).toEqual(["publik-fastALLORA Fast", "openai/gpt-5"]);
+    expect(container.textContent).toContain("listed but not open yet");
+    expect(container.textContent).not.toContain("didn’t list this model");
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
   }
 });

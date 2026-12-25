@@ -1,6 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useListSearch } from "@rakazo/chat-ui/hooks";
-import { isUnlistedCompatibleModel, toggleEnabledModelId } from "@rakazo/core";
+import type { PublikTier } from "@rakazo/core";
+import {
+  isUnavailableCompatibleModel,
+  isUnlistedCompatibleModel,
+  publikTier,
+  toggleEnabledModelId,
+} from "@rakazo/core";
 import {
   Button,
   Checkbox,
@@ -34,6 +40,7 @@ export function CompatibleModelFields({
   discoverModels,
   probeError,
   probeModels,
+  probeUnavailable,
   probing,
   selectionRevisionRef,
   setEnabledModelIds,
@@ -60,6 +67,7 @@ export function CompatibleModelFields({
   | "discoverModels"
   | "probeError"
   | "probeModels"
+  | "probeUnavailable"
   | "probing"
   | "selectionRevisionRef"
   | "setEnabledModelIds"
@@ -169,6 +177,7 @@ export function CompatibleModelFields({
                     }}
                   />
                   <span className="min-w-0 break-all">{id}</span>
+                  <TierName id={id} />
                 </Label>
               ))}
               {visibleRows.length ? null : (
@@ -192,7 +201,11 @@ export function CompatibleModelFields({
           </Button>
         ) : null}
       </div>
-      {isUnlistedCompatibleModel(modelId, probeModels) ? (
+      {isUnavailableCompatibleModel(modelId, probeUnavailable) ? (
+        <p className="mt-2 text-destructive" role="status">
+          <Trans>This model is listed but not open yet. Messages to it fail until it opens.</Trans>
+        </p>
+      ) : isUnlistedCompatibleModel(modelId, probeModels) ? (
         <p className="mt-2 text-muted-foreground" role="status">
           <Trans>The server didn’t list this model.</Trans>
         </p>
@@ -253,4 +266,17 @@ export function CompatibleModelFields({
       ) : null}
     </div>
   );
+}
+
+/** A publik tier's name beside its id, since the model behind a tier can change. */
+function TierName({ id }: { id: string }) {
+  const { t } = useLingui();
+  const tier = publikTier(id);
+  if (!tier) return null;
+  const names: Record<PublikTier, string> = {
+    fast: t`ALLORA Fast`,
+    balanced: t`ALLORA Balanced`,
+    smart: t`ALLORA Smart`,
+  };
+  return <span className="shrink-0 text-muted-foreground">{names[tier]}</span>;
 }
