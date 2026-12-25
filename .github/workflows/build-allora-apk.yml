@@ -64,6 +64,9 @@ jobs:
         run: |
           pnpm --filter @rakazo/mobile exec expo prebuild --platform android --no-install
           sed -i 's/MaxMetaspaceSize=512m/MaxMetaspaceSize=1g/' apps/mobile/android/gradle.properties
+          # R8 ran out of heap once the on-device model and publik code landed; GitHub runners have 16 GB.
+          sed -i 's/-Xmx[0-9]*[mMgG]/-Xmx6g/' apps/mobile/android/gradle.properties
+          grep -q '^org.gradle.jvmargs' apps/mobile/android/gradle.properties || echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g' >> apps/mobile/android/gradle.properties
 
       - name: Build release APK (arm64)
         working-directory: apps/mobile/android
