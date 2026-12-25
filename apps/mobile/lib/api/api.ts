@@ -43,6 +43,12 @@ import { errorText } from "./user-error";
 export const SPACE_KEY = "rakazo.space_id";
 export const SPACE_ROLLBACK_KEY = "rakazo.space_rollback";
 const RPC_TIMEOUT_MS = 8_000;
+/**
+ * Reads whose answer is large (models/list is ~650 KB of JSON, uncompressed by the server). On a
+ * phone network the 8 s default runs out before the body arrives and parses, so they get longer.
+ */
+const LARGE_READ_TIMEOUT_MS = 30_000;
+const LARGE_READ_PROCS: ReadonlySet<string> = new Set(["models/list"]);
 export const MAX_MOBILE_AUTH_RESPONSE_BYTES = 256 * 1024;
 export const MAX_MOBILE_RPC_RESPONSE_BYTES = 16 * 1024 * 1024;
 /** Inbox bootstrap reads safe to replay without a Space header during auth recovery. */
@@ -717,7 +723,8 @@ async function request(
                 value: "TimeoutError",
               }),
             ),
-          options.timeoutMs ?? RPC_TIMEOUT_MS,
+          options.timeoutMs ??
+            (LARGE_READ_PROCS.has(proc) ? LARGE_READ_TIMEOUT_MS : RPC_TIMEOUT_MS),
         );
   // Bind recovery to the Space + selection epoch this request was sent with:
   // a 401 arriving after the user switched Spaces — including A → B → A —
