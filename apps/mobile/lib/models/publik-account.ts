@@ -72,6 +72,10 @@ function safePublikUrl(value: unknown, pathPrefix: string): string | null {
   }
 }
 
+function safePublikClaimUrl(value: unknown): string | null {
+  return safePublikUrl(value, "/claim/") ?? safePublikUrl(value, "/embed/claim/");
+}
+
 function inAppClaimUrl(claimUrl: string): string {
   const url = new URL(claimUrl);
   url.searchParams.set("in_app", "1");
@@ -112,7 +116,7 @@ async function loadPending(userId: string): Promise<PendingInstall | null> {
       return {
         key: value.key,
         installId: value.installId,
-        claimUrl: safePublikUrl(value.claimUrl, "/claim/"),
+        claimUrl: safePublikClaimUrl(value.claimUrl),
       };
     }
   } catch {
@@ -161,7 +165,7 @@ async function provision(userId: string): Promise<PendingInstall> {
         key: body.key,
         installId:
           typeof body.install_id === "string" ? body.install_id : installId,
-        claimUrl: safePublikUrl(body.claim_url, "/claim/"),
+        claimUrl: safePublikClaimUrl(body.claim_url) ?? safePublikClaimUrl(body.embed_url),
       };
       await SecureStore.setItemAsync(idKey, pending.installId);
       await savePending(userId, pending);
@@ -209,7 +213,9 @@ async function waitUntilClaimed(
   if (wallet.claim_state === "claimed") return wallet;
 
   const claimUrl =
-    safePublikUrl(wallet.claim_url, "/claim/") ?? pending.claimUrl;
+    safePublikClaimUrl(wallet.claim_url) ??
+    safePublikClaimUrl(wallet.embed_url) ??
+    pending.claimUrl;
   if (!claimUrl) {
     throw new Error("publik did not provide a valid account sign-in link.");
   }
