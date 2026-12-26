@@ -1,0 +1,32 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/logging/src/bounded-event.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "bounded-event-rs",
+  "exports": [
+    {
+      "name": "boundLogEvent",
+      "file": "packages/logging/src/bounded-event.ts",
+      "line": 24,
+      "params": [
+        {
+          "name": "event",
+          "ts_type": "LogEvent",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "end_state": "scaffold"
+}

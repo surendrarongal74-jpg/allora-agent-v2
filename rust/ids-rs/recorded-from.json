@@ -1,0 +1,66 @@
+{
+  "unit": "packages/logging/src/ids.ts",
+  "files": 1,
+  "fingerprint": "3cccbb6e458219cd",
+  "file_sha256": {
+    "packages/logging/src/ids.ts": "b9a8d866139385b03b034b188aef634496d3f334e0b8f9ba5ce4ab527d8d4071"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 717,
+  "cases_hash": "621dfb970cb4dd55",
+  "coverage": {
+    "lines": 35,
+    "reached": 29,
+    "files": [
+      {
+        "file": "packages/logging/src/ids.ts",
+        "lines": 35,
+        "reached": 29,
+        "missed": "9-10, 13-14, 17-18"
+      }
+    ]
+  },
+  "generated": 717,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/logging/src/ids.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/ids.jsonl"
+    ],
+    "cwd": "."
+  }
+}

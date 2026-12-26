@@ -1,0 +1,56 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/auth/src/passkey.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "passkey-rs",
+  "exports": [
+    {
+      "name": "passkeyRelyingParty",
+      "file": "packages/auth/src/passkey.ts",
+      "line": 15,
+      "params": [
+        {
+          "name": "webOrigin",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "androidCertFingerprints",
+          "ts_type": "readonly string[]",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "PasskeyRelyingParty | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "androidApkKeyHashOrigin",
+      "file": "packages/auth/src/passkey.ts",
+      "line": 44,
+      "params": [
+        {
+          "name": "fingerprint",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "allocator": "rusty_alloc",
+  "end_state": "scaffold"
+}

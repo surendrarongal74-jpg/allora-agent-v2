@@ -1,0 +1,28 @@
+{"fn":"passkeyRelyingParty","args":["https://chat.example.org/"]}
+{"fn":"passkeyRelyingParty","args":["http://127.0.0.1:5173"]}
+{"fn":"passkeyRelyingParty","args":["http://localhost:5173"]}
+{"fn":"passkeyRelyingParty","args":["http://[::1]:5173"]}
+{"fn":"passkeyRelyingParty","args":["https://localhost"]}
+{"fn":"passkeyRelyingParty","args":["https://LOCALHOST:443/x"]}
+{"fn":"passkeyRelyingParty","args":["http://127.1:80/"]}
+{"fn":"passkeyRelyingParty","args":["ws://localhost:9000"]}
+{"fn":"passkeyRelyingParty","args":["foo://localhost/"]}
+{"fn":"passkeyRelyingParty","args":["file://localhost/etc"]}
+{"fn":"passkeyRelyingParty","args":["foo://[::1]/"]}
+{"fn":"passkeyRelyingParty","args":["https://192.0.2.10"]}
+{"fn":"passkeyRelyingParty","args":["https://[2001:db8::1]/"]}
+{"fn":"passkeyRelyingParty","args":["https://0x7f.0.0.2/"]}
+{"fn":"passkeyRelyingParty","args":["http://chat.example.org"]}
+{"fn":"passkeyRelyingParty","args":["not a url"]}
+{"fn":"passkeyRelyingParty","args":["https://bücher.example/"]}
+{"fn":"passkeyRelyingParty","args":["https://user:pw@chat.example.org:8443/a?b#c"]}
+{"fn":"passkeyRelyingParty","args":["https://chat.example.org",["AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB","bogus"]]}
+{"fn":"passkeyRelyingParty","args":["https://chat.example.org",["FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF","0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"]]}
+{"fn":"androidApkKeyHashOrigin","args":["FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF"]}
+{"fn":"androidApkKeyHashOrigin","args":["AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB:AB"]}
+{"fn":"androidApkKeyHashOrigin","args":["  0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789abcdef\n"]}
+{"fn":"androidApkKeyHashOrigin","args":["\ufeff0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789abcdef\u0085"]}
+{"fn":"androidApkKeyHashOrigin","args":["0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789abcde"]}
+{"fn":"androidApkKeyHashOrigin","args":["0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789abcdeg"]}
+{"fn":"androidApkKeyHashOrigin","args":["fbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfb"]}
+{"fn":"androidApkKeyHashOrigin","args":[""]}

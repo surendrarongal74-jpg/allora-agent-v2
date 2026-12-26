@@ -1,0 +1,66 @@
+{
+  "unit": "packages/chat-ui/src/mermaid.ts",
+  "files": 1,
+  "fingerprint": "8cf343e3cf7badd3",
+  "file_sha256": {
+    "packages/chat-ui/src/mermaid.ts": "81ea7943f558da6a5c09145bf87c7a2c93c70061ec36d5e5f35a9afd8e768664"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 710,
+  "cases_hash": "becf598223a122b7",
+  "coverage": {
+    "lines": 143,
+    "reached": 143,
+    "files": [
+      {
+        "file": "packages/chat-ui/src/mermaid.ts",
+        "lines": 143,
+        "reached": 143,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 710,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/chat-ui/src/mermaid.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/mermaid.jsonl"
+    ],
+    "cwd": "."
+  }
+}

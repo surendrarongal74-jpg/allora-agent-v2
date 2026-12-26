@@ -1,0 +1,64 @@
+{
+  "unit": "packages/logging/src/context.ts",
+  "files": 1,
+  "fingerprint": "88726a174beba555",
+  "file_sha256": {
+    "packages/logging/src/context.ts": "354cf897f308557b2b25f36601369b7c23ab4a5747e2b54b85664d9b75c6c268"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 1,
+  "cases_hash": "1d2e24c9135a296f",
+  "coverage": {
+    "lines": 20,
+    "reached": 13,
+    "files": [
+      {
+        "file": "packages/logging/src/context.ts",
+        "lines": 20,
+        "reached": 13,
+        "missed": "16-18, 21-24"
+      }
+    ]
+  },
+  "generated": 1,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/logging/src/context.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/context-rs"
+    ],
+    "cwd": "../.."
+  }
+}

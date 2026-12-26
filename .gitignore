@@ -57,3 +57,8 @@ apps/web/public/computer-screen/sdk/
 
 # Private marketing pages, cloned in by apps/www/scripts/clone-marketing.sh
 apps/www/src/marketing/
+
+# Rust port build output (rust-anything crates)
+rust/*/target/
+rust/target/
+rust/**/*.node

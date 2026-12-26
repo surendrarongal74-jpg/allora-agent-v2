@@ -1,0 +1,96 @@
+{
+  "unit": "packages/core/src/locale/",
+  "files": 10,
+  "fingerprint": "016a2c769ad01b6c",
+  "file_sha256": {
+    "packages/core/src/locale/device-timezone.test.ts": "e078908abfa45fbac1a2956384f4f6bdeb525eda937c17e9b17c823753168f2f",
+    "packages/core/src/locale/device-timezone.ts": "744d060f478137106ff871ec7bdc18ffadc6beb56d7a9e6496c27d54ee6d07a1",
+    "packages/core/src/locale/report-ui-locale.test.ts": "c68f271fb6b8be0fbd2cb3bb759e2713cbd57d825db1dabd36847493324c92e4",
+    "packages/core/src/locale/text-direction.test.ts": "a646cf261013c541f796ce4212ae461b57b7b031b4e467516d34e9be4210c720",
+    "packages/core/src/locale/text-direction.ts": "ce1c7eef2fe33b0ae08f81076766e3b30d6cd4db75e3ad6054352c1851d1adce",
+    "packages/core/src/locale/translate.test.ts": "858195324f9e4558a00960b09db414ae1555aa0fd49e1374d176ed4b89115bb6",
+    "packages/core/src/locale/translate.ts": "a888a805114ffc571459ad50955468144d5cf29a61e66716d3c7efd9e672088d",
+    "packages/core/src/locale/ui-locale.test.ts": "9680bad95b6d574902495365aa8dedcaefb763ef8f875046895ca64f566e9313",
+    "packages/core/src/locale/ui-locale.ts": "dfd88d5832690047d7dca24f72025a02dbc091a2c88dfa4bd966ed2cffe379c7",
+    "packages/core/src/primitives/async.test-support.ts": "ea4c9c64f321ea48e84e4bb70a3e2893efb4359841dd0dc80c50b6c22199ad1a"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "C.UTF-8"
+  },
+  "cases": 1651,
+  "cases_hash": "05286779405ab12c",
+  "coverage": {
+    "lines": 172,
+    "reached": 163,
+    "files": [
+      {
+        "file": "packages/core/src/locale/device-timezone.ts",
+        "lines": 59,
+        "reached": 59,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/locale/text-direction.ts",
+        "lines": 13,
+        "reached": 13,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/locale/translate.ts",
+        "lines": 15,
+        "reached": 15,
+        "missed": ""
+      },
+      {
+        "file": "packages/core/src/locale/ui-locale.ts",
+        "lines": 85,
+        "reached": 76,
+        "missed": "81-89"
+      }
+    ]
+  },
+  "generated": 1651,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/core/src/locale/device-timezone.ts",
+    "packages/core/src/locale/text-direction.ts",
+    "packages/core/src/locale/translate.ts",
+    "packages/core/src/locale/ui-locale.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v24.15.0",
+    "v8": "13.6.233.17-node.48",
+    "icu": "78.2",
+    "unicode": "17.0",
+    "tz": "2026a",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "../inputs/locale.jsonl"
+    ],
+    "cwd": "."
+  }
+}
