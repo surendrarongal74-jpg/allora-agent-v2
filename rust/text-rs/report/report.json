@@ -1,0 +1,72 @@
+{
+  "schema": "rust-anything/report@1",
+  "at": "2026-12-17T14:21:07Z",
+  "port": "36cde0351019cc9a",
+  "crate_name": "text-rs",
+  "unit": "packages/contracts/src/text/",
+  "language": "TypeScript/JavaScript",
+  "language_id": "ts",
+  "functions": [
+    "linkLabel",
+    "droppedTableHtmlText",
+    "decodeHtmlEntities",
+    "trimEndChars",
+    "trimStartChars"
+  ],
+  "cases": 1299,
+  "matched": 1299,
+  "accepted": 0,
+  "comparison": "comparison: exact",
+  "speedup": 0.12042415845002584,
+  "bench": [
+    {
+      "fn": "linkLabel",
+      "cases": 302,
+      "original_ns": 2835.3684411614877,
+      "rust_ns": 1237.0092418701197,
+      "speedup": 2.2921158106102397
+    },
+    {
+      "fn": "droppedTableHtmlText",
+      "cases": 265,
+      "original_ns": 14451.939836240654,
+      "rust_ns": 26614.27833441769,
+      "speedup": 0.5430145298191816
+    },
+    {
+      "fn": "decodeHtmlEntities",
+      "cases": 243,
+      "original_ns": 123.53707934425655,
+      "rust_ns": 907.226496075125,
+      "speedup": 0.1361700522181693
+    },
+    {
+      "fn": "trimEndChars",
+      "cases": 246,
+      "original_ns": 32.58057785675233,
+      "rust_ns": 11137.923877937406,
+      "speedup": 0.0029251930803091295
+    },
+    {
+      "fn": "trimStartChars",
+      "cases": 243,
+      "original_ns": 32.64797740135128,
+      "rust_ns": 639.1051683153128,
+      "speedup": 0.051083888880779436
+    }
+  ],
+  "fallback_cases": 0,
+  "enabled": false,
+  "end_state": null,
+  "kept": [
+    {
+      "name": "httpUrl",
+      "file": "packages/contracts/src/text/link-label.ts",
+      "line": 10,
+      "reason": "uses `URL`, a type the bridge cannot see through: a class or library type crosses as a plain JSON object"
+    }
+  ],
+  "machine": "aarch64, 2 cores, Linux",
+  "markdown": "/workspace/work/allora-agent-v2/rust/text-rs/report/REPORT.md",
+  "svg": "/workspace/work/allora-agent-v2/rust/text-rs/report/card.svg"
+}
