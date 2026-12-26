@@ -50,7 +50,7 @@ export type ModelFileSummary = {
   trainedContextTokens?: number;
 };
 
-/** The GGUF versions llama.cpp reads; version 1 was dropped long ago. */
+/** The GGUF versions the runtime reads; version 1 was dropped long ago. */
 export const SUPPORTED_GGUF_VERSIONS = [2, 3] as const;
 
 const MAGIC = 0x46554747; // "GGUF" read as a little-endian u32.
