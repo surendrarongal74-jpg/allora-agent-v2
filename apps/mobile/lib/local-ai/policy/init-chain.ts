@@ -108,8 +108,9 @@ export type InitChainResult<H> = {
 export type RunInitChainOptions<H> = {
   modelId: string;
   attempts: InitAttempt[];
-  load: (attempt: InitAttempt) => Promise<H>;
-  /** Frees a model that finished loading after its deadline. */
+  /** `signal` aborts when the attempt's deadline passes, so the load can give up and free what arrives. */
+  load: (attempt: InitAttempt, signal: AbortSignal) => Promise<H>;
+  /** Frees a model that finished loading after its deadline, for a load that resolves anyway. */
   release: (handle: H) => Promise<void>;
   journal: LoadJournal;
   onAttempt?: (attempt: InitAttempt, index: number, total: number) => void;
@@ -160,15 +161,19 @@ class LoadTimedOut extends Error {
 
 async function loadWithDeadline<H>(
   attempt: InitAttempt,
-  load: (attempt: InitAttempt) => Promise<H>,
+  load: (attempt: InitAttempt, signal: AbortSignal) => Promise<H>,
   release: (handle: H) => Promise<void>,
 ): Promise<H> {
-  const pending = load(attempt);
+  const controller = new AbortController();
+  const pending = load(attempt, controller.signal);
   const ms = attempt.timeoutMs;
   if (ms === null) return pending;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new LoadTimedOut(ms)), ms);
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new LoadTimedOut(ms));
+    }, ms);
   });
   try {
     return await Promise.race([pending, deadline]);

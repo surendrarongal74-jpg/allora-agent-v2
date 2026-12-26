@@ -6,6 +6,7 @@ import type { Catalog } from "../catalog/catalog-types";
 import { classifyDevice } from "../device/classify-device";
 import type { DeviceProfile } from "../device/device-types";
 import { readDeviceSnapshot } from "../device/read-device-snapshot";
+import { openExpoModelFile } from "../downloads/expo-model-file";
 import { phoneModelFiles } from "../downloads/model-download";
 import { readNetworkStatus } from "../downloads/network-status";
 import type { DownloadDecision } from "../policy/download-policy";
@@ -41,6 +42,8 @@ export async function openPhoneModels(): Promise<PhoneModels | null> {
     store: fileLocalStore,
     files: phoneModelFiles,
     runtime: loadLocalModelRuntime,
+    openFile: openExpoModelFile,
+    readSnapshot: readDeviceSnapshot,
     network: readNetworkStatus,
     runtimeVersion: [
       Application.nativeApplicationVersion,

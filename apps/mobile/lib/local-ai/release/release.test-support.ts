@@ -12,6 +12,7 @@ import type {
   LocalModelHandle,
   LocalModelRuntime,
 } from "../runtime/local-model-runtime";
+import { catalogModelFiles } from "../runtime/model-file.test-support";
 import type { GenerationMetric } from "./metrics";
 
 /** Fits the 8 GB Android phone. */
@@ -75,6 +76,7 @@ export async function releaseSetup(runtime: LocalModelRuntime, now: () => number
     store: memoryStore(),
     files: fakeModelFiles([SMALL_MODEL]),
     runtime: async () => runtime,
+    openFile: catalogModelFiles(bundledCatalog),
     network: async () => {
       throw new Error("Release tests must not touch the network");
     },

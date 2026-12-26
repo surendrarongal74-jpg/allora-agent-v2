@@ -6,6 +6,7 @@ import { memoryStore } from "../engine/engine.test-support";
 import { LocalModelEngine } from "../engine/model-engine";
 import { phone } from "../policy/policy.test-support";
 import type { LocalModelRuntime } from "../runtime/local-model-runtime";
+import { catalogModelFiles } from "../runtime/model-file.test-support";
 import { fakeModelFiles, memoryConversationFiles, scriptedRuntime } from "./chat.test-support";
 import { openConversationStore } from "./conversation-store";
 import { LocalChatSession } from "./local-chat-session";
@@ -36,6 +37,7 @@ async function setup({
     store: memoryStore(),
     files: fakeModelFiles(installed, header),
     runtime: async () => runtime,
+    openFile: catalogModelFiles(bundledCatalog),
     network: async () => {
       throw new Error("Chat must not touch the network");
     },

@@ -3,6 +3,7 @@ import { bundledCatalog } from "../catalog/bundled-catalog";
 import { memoryStore } from "../engine/engine.test-support";
 import { LocalModelEngine } from "../engine/model-engine";
 import { phone } from "../policy/policy.test-support";
+import { catalogModelFiles } from "../runtime/model-file.test-support";
 import { fakeModelFiles, memoryConversationFiles, scriptedRuntime } from "./chat.test-support";
 import { openConversationStore } from "./conversation-store";
 import type { ExecutionMode } from "./execution-mode";
@@ -44,6 +45,7 @@ async function setup({
     store: memoryStore(),
     files: fakeModelFiles(installed),
     runtime: async () => runtime,
+    openFile: catalogModelFiles(bundledCatalog),
     network: async () => ({ online, metered: false }),
     runtimeVersion: "1.0/16",
   });

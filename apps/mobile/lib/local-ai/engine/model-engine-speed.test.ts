@@ -4,6 +4,7 @@ import type { ModelFiles } from "../downloads/model-download";
 import { phone } from "../policy/policy.test-support";
 import { selectModel } from "../policy/select-model";
 import type { LocalModelRuntime } from "../runtime/local-model-runtime";
+import { catalogModelFiles } from "../runtime/model-file.test-support";
 import { memoryStore } from "./engine.test-support";
 import { LocalModelEngine } from "./model-engine";
 
@@ -47,6 +48,7 @@ function engine(store = memoryStore(), runtime: LocalModelRuntime, clock: { t: n
     store,
     files: files(),
     runtime: async () => runtime,
+    openFile: catalogModelFiles(bundledCatalog),
     network: async () => ({ online: true, metered: false }),
     runtimeVersion: "1.0/16",
     now: () => clock.t,

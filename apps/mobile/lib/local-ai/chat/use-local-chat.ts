@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { queryClient } from "../../query/query";
+import { watchNativeMemoryPressure } from "../device/memory-pressure";
 import { readNetworkStatus } from "../downloads/network-status";
 import type { PhoneModels } from "../engine/phone-engine";
 import { openMetricsLog } from "../release/metrics";
@@ -40,7 +41,12 @@ export function localChatFor(phone: PhoneModels, accountId: string): LocalChatCo
       void bestEffort("record local answer metrics", metrics.record(metric));
     },
   });
-  stopWatching = watchAppLifecycle(AppState, phone.engine, () => controller.stop());
+  stopWatching = watchAppLifecycle(
+    AppState,
+    phone.engine,
+    () => controller.stop(),
+    watchNativeMemoryPressure,
+  );
   current = { phone, accountId, controller };
   return controller;
 }

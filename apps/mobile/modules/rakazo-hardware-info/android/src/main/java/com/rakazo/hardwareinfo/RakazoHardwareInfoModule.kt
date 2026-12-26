@@ -1,17 +1,52 @@
 package com.rakazo.hardwareinfo
 
 import android.app.ActivityManager
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.StatFs
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
 
-/** Reads what decides which model fits this phone. A value the phone will not give is left out. */
+/**
+ * Reads what decides which model fits this phone. A value the phone will not give is left out.
+ * Also reports memory pressure: React Native's AppState only sends `memoryWarning` on iOS, so Android's
+ * critical trim levels are forwarded here for the app to free its on-device model.
+ */
 class RakazoHardwareInfoModule : Module() {
+  private var memoryCallbacks: ComponentCallbacks2? = null
+
   override fun definition() = ModuleDefinition {
     Name("RakazoHardwareInfo")
+
+    Events("onMemoryPressure")
+
+    OnStartObserving {
+      val context = appContext.reactContext?.applicationContext ?: return@OnStartObserving
+      if (memoryCallbacks != null) return@OnStartObserving
+      val callbacks = object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+          if (isCriticalTrim(level)) sendEvent("onMemoryPressure", mapOf("level" to level))
+        }
+
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun onLowMemory() {
+          sendEvent("onMemoryPressure", mapOf("level" to ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+
+        override fun onConfigurationChanged(newConfig: Configuration) = Unit
+      }
+      context.registerComponentCallbacks(callbacks)
+      memoryCallbacks = callbacks
+    }
+
+    OnStopObserving {
+      val callbacks = memoryCallbacks ?: return@OnStopObserving
+      appContext.reactContext?.applicationContext?.unregisterComponentCallbacks(callbacks)
+      memoryCallbacks = null
+    }
 
     AsyncFunction("read") {
       val context = appContext.reactContext
@@ -36,6 +71,12 @@ class RakazoHardwareInfoModule : Module() {
       reading
     }
   }
+
+  /** Levels at which the system is about to kill processes; lighter trims are left alone. */
+  @Suppress("DEPRECATION")
+  private fun isCriticalTrim(level: Int): Boolean =
+    level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+      level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE
 
   private fun readMemory(context: Context): ActivityManager.MemoryInfo? = runCatching {
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

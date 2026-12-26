@@ -7,6 +7,7 @@ import { DownloadFailed, DownloadStopped } from "../downloads/resumable-download
 import { phone } from "../policy/policy.test-support";
 import { selectModel } from "../policy/select-model";
 import type { LocalLoadOptions, LocalModelRuntime } from "../runtime/local-model-runtime";
+import { validModelFiles } from "../runtime/model-file.test-support";
 import { memoryStore } from "./engine.test-support";
 import { LocalModelEngine } from "./model-engine";
 import type { ModelStatus } from "./model-state";
@@ -57,10 +58,15 @@ function engine({
     store,
     files,
     runtime: async () => runtime,
+    openFile: validModelFiles(catalogSize),
     network: async () => ({ online: true, metered: false }),
     runtimeVersion,
   });
 }
+
+/** Weights on disk are the size the catalogue gives. */
+const catalogSize = (path: string) =>
+  bundledCatalog.models.find((model) => path.endsWith(`/${model.id}`))?.weights.sizeBytes ?? 0;
 
 const contextsTried = (runtime: LocalModelRuntime) =>
   vi.mocked(runtime.load).mock.calls.map(([, options]) => options.contextTokens);

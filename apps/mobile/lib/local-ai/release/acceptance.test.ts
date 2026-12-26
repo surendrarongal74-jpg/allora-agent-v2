@@ -20,6 +20,7 @@ import { memoryStore } from "../engine/engine.test-support";
 import { LocalModelEngine } from "../engine/model-engine";
 import { phone } from "../policy/policy.test-support";
 import { selectModel } from "../policy/select-model";
+import { catalogModelFiles } from "../runtime/model-file.test-support";
 
 /**
  * Release acceptance checks for local AI that code can prove. Each one runs the real engine,
@@ -55,6 +56,7 @@ async function phoneEngine({
     store,
     files,
     runtime: async () => runtime,
+    openFile: catalogModelFiles(bundledCatalog),
     network,
     runtimeVersion: "1.0/16",
   });

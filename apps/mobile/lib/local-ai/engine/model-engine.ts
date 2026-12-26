@@ -2,7 +2,9 @@ import { bestEffort } from "@rakazo/logging/best-effort";
 import { z } from "zod";
 import { getModel } from "../catalog/catalog-lookup";
 import type { Catalog, CatalogModel } from "../catalog/catalog-types";
-import type { DeviceProfile } from "../device/device-types";
+import { devicePolicy } from "../device/device-policy";
+import type { DeviceProfile, DeviceSnapshot, MemoryBudget } from "../device/device-types";
+import { computeMemoryBudget } from "../device/memory-budget";
 import type { ModelFiles } from "../downloads/model-download";
 import { DownloadFailed, DownloadStopped } from "../downloads/resumable-download";
 import type { CalibrationVerdict, SpeedRecord, SpeedRecords } from "../policy/calibration";
@@ -10,16 +12,19 @@ import { judgeCalibration, SpeedMeter, speedRecordsSchema } from "../policy/cali
 import type { NetworkStatus } from "../policy/download-policy";
 import type { AttemptKind } from "../policy/init-chain";
 import { InitChainError, planInitAttempts, runInitChain } from "../policy/init-chain";
+import { InsufficientMemory, planLoadContext } from "../policy/load-preflight";
 import type { LowMemoryAction, MemoryPressure } from "../policy/low-memory";
 import { reactToLowMemory } from "../policy/low-memory";
 import type { DemotionReason, ModelChoice, SelectionHistory } from "../policy/select-model";
 import { bestChoiceFor, selectModel } from "../policy/select-model";
+import { InferenceFailed, LocalInference } from "../runtime/local-inference";
 import type {
   LocalGenerateRequest,
   LocalGenerateResult,
-  LocalModelHandle,
   LocalModelRuntime,
 } from "../runtime/local-model-runtime";
+import type { OpenModelFile } from "../runtime/model-file";
+import { InvalidModelFile, inspectModelFile } from "../runtime/model-file";
 import { LoadJournal } from "./load-journal";
 import type { LocalStore } from "./local-store";
 import type { FailureReason, LoadedInfo, ModelEvent, ModelState, ModelStatus } from "./model-state";
@@ -37,6 +42,10 @@ export type LocalModelEngineOptions = {
   store: LocalStore;
   files: ModelFiles;
   runtime: () => Promise<LocalModelRuntime>;
+  /** Opens a weights file for the check made before every load. */
+  openFile: OpenModelFile;
+  /** Reads the phone again right before a load, since free memory changes. Launch values otherwise. */
+  readSnapshot?: () => Promise<DeviceSnapshot | null>;
   network: () => Promise<NetworkStatus>;
   /** App build and OS version. When either changes, earlier crashes are forgotten. */
   runtimeVersion: string;
@@ -81,11 +90,13 @@ const demotedSchema = z.record(
   z.enum(["too_slow", "low_memory", "load_failed", "crashed", "storage"]),
 );
 
-type Loaded = {
-  modelId: string;
-  handle: LocalModelHandle;
-  attempt: AttemptKind;
-  runtime: LocalModelRuntime;
+type Loaded = { modelId: string; attempt: AttemptKind };
+
+export type LoadRequestOptions = {
+  /** The phone picked this model by itself; see `load`. */
+  automatic?: boolean;
+  /** The context asked for. It is kept within the model's limits and shrunk to what memory allows. */
+  contextTokens?: number;
 };
 
 export class LocalModelEngine {
@@ -96,6 +107,7 @@ export class LocalModelEngine {
     { controller: AbortController; done: Promise<void> }
   >();
   private readonly journal: LoadJournal;
+  private readonly inference: LocalInference;
   private demoted: Partial<Record<string, DemotionReason>> = {};
   private loaded: Loaded | null = null;
   private answering = false;
@@ -109,6 +121,7 @@ export class LocalModelEngine {
 
   constructor(private readonly options: LocalModelEngineOptions) {
     this.journal = new LoadJournal(options.store);
+    this.inference = new LocalInference({ runtime: options.runtime, openFile: options.openFile });
   }
 
   stateOf(modelId: string): ModelState {
@@ -258,7 +271,8 @@ export class LocalModelEngine {
    * Loads the model, stepping down to safer settings until one works. `automatic` marks the model
    * the phone picked by itself: if no setting works it is demoted and the next smaller one returned.
    */
-  async load(modelId: string, { automatic = false } = {}): Promise<LoadOutcome> {
+  async load(modelId: string, request: LoadRequestOptions = {}): Promise<LoadOutcome> {
+    const { automatic = false } = request;
     const model = getModel(this.options.catalog, modelId);
     const before = this.stateOf(modelId);
     if (before.status === "ready") return { kind: "loaded", info: before.info };
@@ -279,32 +293,72 @@ export class LocalModelEngine {
 
     this.dispatch(modelId, { type: "LOAD_STARTED" });
     const { profile, catalog } = this.options;
-    const choice = this.choiceFor(modelId);
+    const path = this.options.files.weightsPath(model);
+    try {
+      await inspectModelFile(this.options.openFile, path, {
+        expectedBytes: model.weights.sizeBytes,
+      });
+    } catch (error) {
+      if (!(error instanceof InvalidModelFile)) throw error;
+      // A file that is not the model it should be cannot be repaired here: download it again.
+      this.options.files.remove(modelId);
+      this.dispatch(modelId, {
+        type: "LOAD_FAILED",
+        reason: "invalid_file",
+        detail: error.message,
+      });
+      return { kind: "failed", reason: "invalid_file" };
+    }
+
+    let contextSize: number;
+    try {
+      contextSize = planLoadContext(
+        model,
+        request.contextTokens ?? this.choiceFor(modelId).contextSize,
+        await this.freshBudget(),
+        catalog.policy,
+      );
+    } catch (error) {
+      if (!(error instanceof InsufficientMemory)) throw error;
+      this.dispatch(modelId, {
+        type: "LOAD_FAILED",
+        reason: "out_of_memory",
+        detail: error.message,
+      });
+      return { kind: "failed", reason: "out_of_memory" };
+    }
+
+    const choice = { model, contextSize };
     const crashed = await this.journal.crashedKinds(modelId);
     const attempts = planInitAttempts(profile, choice, catalog.policy, { crashed });
     const best = planInitAttempts(profile, choice, catalog.policy)[0];
     try {
-      const runtime = await this.options.runtime();
-      const path = this.options.files.weightsPath(model);
       const result = await runInitChain({
         modelId,
         attempts,
         journal: this.journal,
-        load: (attempt) => runtime.load(path, attempt.options),
-        release: (handle) => runtime.unload(handle),
+        load: (attempt, signal) =>
+          this.inference.load(path, {
+            ...attempt.options,
+            expectedBytes: model.weights.sizeBytes,
+            // The chain steps down itself, and journals each step.
+            fallbackToCpu: false,
+            signal,
+          }),
+        release: () => this.inference.unload(),
         onAttempt: (attempt, index, total) =>
           this.dispatch(modelId, { type: "LOAD_ATTEMPT", index, total, kind: attempt.kind }),
       });
-      const { kind, options } = result.attempt;
-      this.loaded = { modelId, handle: result.handle, attempt: kind, runtime };
+      const { kind } = result.attempt;
+      this.loaded = { modelId, attempt: kind };
       // Measure the first answers of a model this phone has not timed yet (AntiChat's calibration).
       this.meter = this.speeds[modelId]
         ? null
         : { modelId, meter: new SpeedMeter(catalog.policy.calibrationSeconds, this.now) };
       const info: LoadedInfo = {
         attempt: kind,
-        gpuLayers: options.gpuLayers,
-        contextTokens: options.contextTokens,
+        gpuLayers: result.handle.options.gpuLayers,
+        contextTokens: result.handle.options.contextTokens,
         degraded: kind !== best?.kind,
       };
       this.dispatch(modelId, { type: "LOAD_SUCCEEDED", info });
@@ -328,7 +382,7 @@ export class LocalModelEngine {
     if (!loaded) return;
     this.loaded = null;
     if (this.answering) await this.journal.finish();
-    await bestEffort("unload the local model", loaded.runtime.unload(loaded.handle));
+    await this.inference.unload();
     this.dispatch(loaded.modelId, { type: "UNLOADED" });
   }
 
@@ -352,7 +406,22 @@ export class LocalModelEngine {
         }
       : onText;
     try {
-      return await loaded.runtime.generate(loaded.handle, request, counted);
+      const stream = this.inference.generate(request.messages, {
+        maxTokens: request.maxTokens,
+        temperature: request.temperature,
+        stop: request.stop,
+        signal: request.signal,
+        // Timing (speed, first token) and stopping on a piece need it as native code delivers it.
+        onText: counted,
+      });
+      return await stream.result;
+    } catch (error) {
+      // The model was released after the failure; show it as unloaded so it can be loaded again.
+      if (error instanceof InferenceFailed && this.loaded === loaded) {
+        this.loaded = null;
+        this.dispatch(loaded.modelId, { type: "UNLOADED" });
+      }
+      throw error;
     } finally {
       this.answering = false;
       meter?.endSegment();
@@ -473,6 +542,13 @@ export class LocalModelEngine {
   private async hasModelHeader(model: CatalogModel): Promise<boolean> {
     const header = await this.options.files.readHeader(model, MODEL_MAGIC.length);
     return MODEL_MAGIC.every((byte, index) => header[index] === byte);
+  }
+
+  private async freshBudget(): Promise<MemoryBudget> {
+    const snapshot = this.options.readSnapshot
+      ? await bestEffort("read the phone's memory before loading", this.options.readSnapshot())
+      : null;
+    return snapshot ? computeMemoryBudget(snapshot, devicePolicy) : this.options.profile.budget;
   }
 
   private choiceFor(modelId: string): Pick<ModelChoice, "model" | "contextSize"> {

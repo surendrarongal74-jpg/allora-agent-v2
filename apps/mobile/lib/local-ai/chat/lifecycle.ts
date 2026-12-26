@@ -23,6 +23,8 @@ export function watchAppLifecycle(
   appState: AppStateSource,
   engine: LifecycleEngine,
   stopAnswer: () => void,
+  /** Memory warnings AppState does not send (Android's critical trims). */
+  watchMemoryPressure?: (onPressure: () => void) => () => void,
 ): () => void {
   const release = () => {
     stopAnswer();
@@ -36,12 +38,15 @@ export function watchAppLifecycle(
       release();
     }
   });
-  const memoryWarning = appState.addEventListener("memoryWarning", () => {
+  const relieve = () => {
     stopAnswer();
     void bestEffort("free memory for the phone", engine.relieveMemoryPressure("critical"));
-  });
+  };
+  const memoryWarning = appState.addEventListener("memoryWarning", relieve);
+  const stopPressure = watchMemoryPressure?.(relieve);
   return () => {
     change.remove();
     memoryWarning.remove();
+    stopPressure?.();
   };
 }
