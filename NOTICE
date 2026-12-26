@@ -57,5 +57,7 @@ compatibility.ts, with calibration.test.ts and low-memory.test.ts) are ported
 from AntiChat's src/antichat/engine/models/policy/calibration.ts, lowMemory.ts
 and storeFit.ts. The publik model-list, wallet and install handling
 (packages/adapters/src/providers/model-account/publik/) adapts AntiChat's
-src/publik/cloud.ts and src/publik/publik.ts; AntiChat's app token is not
-included. docs/antichat-reuse-report.md lists every reused file.
+src/publik/cloud.ts and src/publik/publik.ts, and follows publik's reference
+server module (https://publikhq.com/sdk/publik.server.ts.md) for the per-user
+install; AntiChat's app token is not included, and ALLORA's own app token is
+read from the server environment (PUBLIK_APP_TOKEN), never committed. docs/antichat-reuse-report.md lists every reused file.
