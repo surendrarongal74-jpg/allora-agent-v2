@@ -3,12 +3,19 @@ import type { ThinkingLevel } from "@rakazo/contracts";
 import { botModelPick, botModelState, modelOptionKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, View } from "react-native";
 import { ModelPickerList } from "../components/models/model-picker-list";
 import { SettingsGroup, SettingsRow } from "../components/settings/settings-group";
 import { MenuPicker } from "../components/ui/menu-picker";
+import { Checkmark } from "../components/ui/row-accessories";
 import { errorText } from "../lib/api/user-error";
+import { executionModeChoice, localChatModelChoice } from "../lib/local-ai/chat/chat-preferences";
+import type { ExecutionMode } from "../lib/local-ai/chat/execution-mode";
+import { useExecutionMode, useLocalChatModel } from "../lib/local-ai/chat/use-local-chat";
+import { isInstalled } from "../lib/local-ai/engine/model-state";
+import { usePhoneModels } from "../lib/local-ai/screens/use-phone-models";
 import { rpcQuery, useSave } from "../lib/query/query";
 import { useScreenQuery } from "../lib/query/screen-query";
 
@@ -58,6 +65,7 @@ export default function ChatModelScreen() {
   const failure = bot.error ?? me.error ?? catalog.error ?? credentials.error;
   // With no provider connected there is nothing to switch to, so the sheet offers a connection.
   const connectable = Boolean(state?.nothingConnected);
+  const local = useLocalModelSection();
 
   return (
     <ModelPickerList
@@ -72,8 +80,9 @@ export default function ChatModelScreen() {
         save.run({ modelKey, thinkingLevel: null });
       }}
       header={
-        state?.thinkingLevels.length || connectable ? (
+        state?.thinkingLevels.length || connectable || local ? (
           <View style={{ marginBottom: 20, gap: 20 }}>
+            {local}
             {state?.thinkingLevels.length ? (
               <SettingsGroup label={t`Thinking`}>
                 <MenuPicker
@@ -105,5 +114,65 @@ export default function ChatModelScreen() {
         ) : undefined
       }
     />
+  );
+}
+
+/** Where answers run, and the phone's model for local answers. Absent where local AI cannot run. */
+function useLocalModelSection() {
+  const { t } = useLingui();
+  const router = useRouter();
+  const { phone, rows } = usePhoneModels();
+  const mode = useExecutionMode();
+  const selected = useLocalChatModel();
+  if (!phone) return null;
+  const installed = rows.filter((row) => isInstalled(row.state));
+  const modes: { key: ExecutionMode; label: string }[] = [
+    { key: "cloud", label: t`Cloud` },
+    { key: "local", label: t`Local` },
+    { key: "hybrid", label: t`Hybrid` },
+  ];
+  return (
+    <>
+      <SettingsGroup label={t`Runs on`}>
+        <MenuPicker
+          label={t`Runs on`}
+          showLabel={false}
+          choices={modes}
+          value={mode}
+          onChange={(key) => {
+            const next = modes.find((choice) => choice.key === key)?.key;
+            if (next) void bestEffort("save the chat mode", executionModeChoice.set(next));
+          }}
+        />
+      </SettingsGroup>
+      {mode === "cloud" ? null : (
+        <SettingsGroup label={t`On this phone`}>
+          {installed.length ? (
+            installed.map((row) => (
+              <SettingsRow
+                key={row.model.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: row.model.id === selected }}
+                title={row.model.displayName}
+                trailing={row.model.id === selected ? <Checkmark /> : undefined}
+                onPress={() =>
+                  void bestEffort(
+                    "save the local chat model",
+                    localChatModelChoice.set(row.model.id),
+                  )
+                }
+              />
+            ))
+          ) : (
+            <SettingsRow
+              accessibilityRole="button"
+              chevron="right"
+              title={t`Download a model`}
+              onPress={() => router.push("/on-this-phone")}
+            />
+          )}
+        </SettingsGroup>
+      )}
+    </>
   );
 }
