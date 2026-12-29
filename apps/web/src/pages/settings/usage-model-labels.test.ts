@@ -1,6 +1,6 @@
 import { expectLinearTime } from "@rakazo/contracts/test-timing";
 import { expect, it } from "vitest";
-import { usageModelKey, usageModelLabels } from "./usage-model-labels";
+import { usageModelIdLabel, usageModelKey, usageModelLabels } from "./usage-model-labels";
 
 it("indexes a large history while preserving matching distinct row and filter labels", () => {
   const models = Array.from({ length: 100_000 }, (_, index) => ({
@@ -22,4 +22,14 @@ it("indexes a large history while preserving matching distinct row and filter la
       "100000. Shared model (Alpha AI)",
     );
   });
+});
+
+it("names a model the catalog lacks by its own id when given a fallback function", () => {
+  const labels = usageModelLabels(
+    [{ provider: "openrouter", model: "anthropic/claude-sonnet-4" }],
+    [],
+    ({ model }) => usageModelIdLabel(model),
+  );
+  expect(labels.options[0]?.label).toBe("claude-sonnet-4");
+  expect(usageModelIdLabel("  ")).toBe("");
 });

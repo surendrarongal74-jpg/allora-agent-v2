@@ -7,11 +7,21 @@ type CatalogName = Pick<ModelCatalogEntry, "provider" | "id" | "label" | "provid
 export const usageModelKey = ({ provider, model }: ModelIdentity) =>
   JSON.stringify([provider, model]);
 
+/**
+ * A model's own id, readable enough to name it when the catalog can't: the last path segment of
+ * a routed id such as "openrouter/anthropic/claude-sonnet-4". Empty when there is no id.
+ */
+export function usageModelIdLabel(model: string): string {
+  const trimmed = model.trim();
+  return trimmed.split("/").filter(Boolean).at(-1) ?? trimmed;
+}
+
 export function usageModelLabels(
   models: ModelIdentity[],
   catalog: readonly CatalogName[],
-  fallbackLabel: string,
+  fallbackLabel: string | ((model: ModelIdentity) => string),
 ) {
+  const fallbackFor = typeof fallbackLabel === "function" ? fallbackLabel : () => fallbackLabel;
   const catalogModels = new Map<string, CatalogName>();
   const providerNames = new Map<string, string>();
   for (const entry of catalog) {
@@ -26,7 +36,7 @@ export function usageModelLabels(
     const canonical = canonicalPiProviderId(provider);
     const entry = catalogModels.get(usageModelKey({ provider: canonical, model }));
     return {
-      modelLabel: entry?.label ?? fallbackLabel,
+      modelLabel: entry?.label ?? fallbackFor({ provider, model }),
       providerLabel: entry?.providerName ?? providerNames.get(canonical),
     };
   };

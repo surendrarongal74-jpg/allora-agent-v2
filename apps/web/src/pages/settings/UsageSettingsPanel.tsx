@@ -24,7 +24,7 @@ import type { RefObject } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";
 import { FreeModelUsageMeter } from "./FreeModelUsageMeter";
-import { usageModelKey, usageModelLabels } from "./usage-model-labels";
+import { usageModelIdLabel, usageModelKey, usageModelLabels } from "./usage-model-labels";
 
 export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivElement | null> }) {
   const { t, i18n } = useLingui();
@@ -63,12 +63,14 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
     ],
     [catalogQuery.data, media],
   );
-  const fallbackLabel =
+  // A model the catalog doesn't list is "Unlisted". Until the catalog is read, or when it can't
+  // be, the model's own id names it: a slow or failed catalog read never leaves the name stuck
+  // on a loading label.
+  const fallbackLabel = ({ model }: { model: string }) =>
     catalogQuery.data !== undefined
       ? t`Unlisted model`
-      : catalogQuery.isError
-        ? t`Model name unavailable`
-        : t`Loading model name…`;
+      : usageModelIdLabel(model) ||
+        (catalogQuery.isError ? t`Model name unavailable` : t`Unlisted model`);
 
   const count = new Intl.NumberFormat(i18n.locale);
   const usd = new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD" });
