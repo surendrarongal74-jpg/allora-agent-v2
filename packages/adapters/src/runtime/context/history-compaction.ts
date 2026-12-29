@@ -18,6 +18,7 @@ import {
 } from "./history-compaction.prompt.js";
 import {
   loadBotNames,
+  loadGroupPeople,
   loadSpacePeople,
   personLineSpeaker,
   UNKNOWN_BOT_SPEAKER,
@@ -323,7 +324,7 @@ export async function compactHistory(
   if (batch.length === 0) return;
 
   // The summarizer reads who said what, labelled the way a run's history is: each person as "User"
-  // (by name only in a space several people share) and each bot by its current name, including a
+  // (by name in a space several people share or in a group thread) and each bot by its current name, including a
   // bot that has since been archived or that relayed a message here.
   const authorBotId = (message: (typeof batch)[number]) =>
     message.role === "bot"
@@ -337,7 +338,11 @@ export async function compactHistory(
     ]),
     deps.prisma.spaceMember
       .count({ where: { spaceId: thread.spaceId } })
-      .then((count) => loadSpacePeople(deps.prisma, count, thread.userId, batch)),
+      .then((count) =>
+        count < 2 && thread.groupId
+          ? loadGroupPeople(deps.prisma, thread.userId, batch)
+          : loadSpacePeople(deps.prisma, count, thread.userId, batch),
+      ),
   ]);
   const speaker = (message: (typeof batch)[number]) => {
     const botId = authorBotId(message);

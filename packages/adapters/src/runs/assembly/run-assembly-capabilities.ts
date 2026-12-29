@@ -416,7 +416,7 @@ export async function resolveRunCapabilities(
   const { bot, messagingChannelRun, nonOwnerChatRun, conversationRun, conversationThread, origin } =
     parts.records;
   const { cloudAgentPromise } = parts.connected;
-  const { people } = parts.thread;
+  const { people, userName } = parts.thread;
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
   const { graphical, modelSeesImages } = parts.computer;
@@ -426,6 +426,7 @@ export async function resolveRunCapabilities(
         conversationThread.groupId,
         { id: bot.id, name: bot.name },
         Boolean(people),
+        userName,
       )
     : undefined;
   const hasMessagingIdentity = deps.messaging ? await deps.messaging.hasIdentity(bot.id) : false;

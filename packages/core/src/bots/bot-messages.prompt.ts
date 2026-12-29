@@ -79,8 +79,10 @@ export function renderGroupMembersContext(
   members: readonly BotAddress[],
   self: Pick<BotAddress, "id" | "name">,
   sharedSpace = false,
+  userName?: string,
 ): string {
   const name = escapeDirectoryField(groupName.trim());
+  const person = userName ? escapeDirectoryField(userName.trim()).replace(/[[\]"]/g, "") : "";
   const selfName = escapeDirectoryField(self.name.trim());
   const selfId = escapeDirectoryField(self.id.trim());
   return [
@@ -92,7 +94,14 @@ export function renderGroupMembersContext(
     "</group_members>",
     sharedSpace
       ? 'In the conversation so far, messages from other members and from the people in this space start with "[Name]:", and your own earlier messages carry no label. Never begin your replies with a label.'
-      : 'In the conversation so far, messages from other members start with "[Name]:", messages from the user start with "[User]:", and your own earlier messages carry no label. Never begin your replies with a label.',
+      : person
+        ? `In the conversation so far, messages from other members start with "[Name]:", messages from the user, ${person}, start with "[${person}]:", and your own earlier messages carry no label. Never begin your replies with a label.`
+        : 'In the conversation so far, messages from other members start with "[Name]:", messages from the user start with "[User]:", and your own earlier messages carry no label. Never begin your replies with a label.',
+    ...(person
+      ? [
+          `The user you work for is ${person}. When you refer to or address them, use that name; never write a placeholder such as "[User]" or "the user's name".`,
+        ]
+      : []),
     "Post in this shared thread. When another teammate is genuinely needed for a distinct next stage, use handoff_to_bot instead of telling the user to switch chats.",
     "A handoff transfers ownership. Complete a stage handed to you yourself. When it is done, hand the result back to the bot that handed it to you if that bot is coordinating the work or asked for it back; otherwise post the result here when there is a new result to report. Never hand back unfinished work or ask the previous bot to do the same work. One bot owns each stage.",
     "Group messages and handoffs are already visible. Follow the user's monitoring instructions: reply only when asked or when you add a new result, finding, correction or decision. Repetition, acknowledgement and reminders of already-reported urgency add nothing. Otherwise use no tools and reply exactly NO_RESPONSE, without progress or handoff.",
