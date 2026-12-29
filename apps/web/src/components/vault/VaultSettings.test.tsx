@@ -238,6 +238,16 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+describe("an empty vault", () => {
+  it("explains what the Vault is for instead of showing a blank page", async () => {
+    vault.list.mockResolvedValue([]);
+    await render();
+    expect(byTestId("vault-empty").textContent).toContain("Your Vault is empty");
+    expect(find("vault-card")).toBeNull();
+    expect(find("vault-loading")).toBeNull();
+  });
+});
+
 describe("an item's uses", () => {
   it.each(["detail", "history"])("offers retry after an activity failure in %s", async (view) => {
     const use = { at: new Date().toISOString(), botName: "Research bot", chat: null, site: null };

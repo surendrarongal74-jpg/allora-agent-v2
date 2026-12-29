@@ -27,7 +27,7 @@ import {
   ListSearchInput,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, FileUp, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, FileUp, KeyRound, Plus } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useSpaceQueries } from "../../lib/query/query";
 import { useSpaceRpc } from "../../lib/query/space-rpc";
@@ -446,6 +446,32 @@ export function VaultSettings({
         <p className="text-body-sm text-destructive">
           <Trans>Could not load credentials.</Trans>
         </p>
+      ) : null}
+      {listQuery.isPending ? (
+        <p
+          data-testid="vault-loading"
+          className="py-6 text-center text-body-sm text-muted-foreground"
+        >
+          <Trans>Loading…</Trans>
+        </p>
+      ) : null}
+      {listQuery.isSuccess && items?.length === 0 ? (
+        <div
+          data-testid="vault-empty"
+          className="flex flex-col items-center gap-2 rounded-xl bg-muted/50 px-6 py-10 text-center"
+        >
+          <KeyRound className="size-6 text-muted-foreground" strokeWidth={1.75} />
+          <p className="text-body font-medium text-foreground">
+            <Trans>Your Vault is empty</Trans>
+          </p>
+          <p className="max-w-sm text-body-sm text-muted-foreground">
+            <Trans>
+              Save logins, cards, contacts, API keys and variables here so your bots can use them
+              without seeing the values. Choose New to add your first item, or import a CSV of
+              logins.
+            </Trans>
+          </p>
+        </div>
       ) : null}
       {shown.length ? (
         <ul data-testid="vault-card" className="overflow-hidden rounded-xl bg-muted/50">

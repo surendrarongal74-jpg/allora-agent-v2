@@ -33,7 +33,7 @@ import * as Clipboard from "expo-clipboard";
 import type { NativeStackNavigationOptions } from "expo-router";
 import { useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BotEmailAddressesGroup } from "../../components/bots/bot-email";
 import { NativeSegmentedControl } from "../../components/native/native-segmented-control";
@@ -515,8 +515,21 @@ function VaultItems({ spaceId }: { spaceId: string | undefined }) {
           />
         ) : null}
         {ownVault ? <Text style={styles.note}>{vaultOwnSpaceNote()}</Text> : null}
+        {!items && !unread ? (
+          <View accessibilityLabel={t`Loading`} style={styles.emptyState}>
+            <ActivityIndicator color={native.secondaryLabel} />
+          </View>
+        ) : null}
         {items && items.length === 0 ? (
-          <Text style={styles.empty}>{t`Nothing saved yet.`}</Text>
+          <View style={styles.emptyState}>
+            <NativeSymbol ios="key" android="key-outline" size={28} />
+            <Text accessibilityRole="header" style={styles.emptyTitle}>
+              {t`Your Vault is empty`}
+            </Text>
+            <Text style={styles.empty}>
+              {t`Save logins, cards, contacts, API keys and variables here so your bots can use them without seeing the values. Tap New item to add your first one.`}
+            </Text>
+          </View>
         ) : null}
         {shown.length ? (
           <SettingsGroup>
@@ -636,7 +649,9 @@ function createStyles() {
     content: { width: "100%", padding: 20, gap: 16, paddingBottom: 40 },
     error: { color: tokens.destructive, fontSize: 14 },
     note: { color: native.secondaryLabel, fontSize: 14 },
-    empty: { color: native.secondaryLabel, fontSize: 15, textAlign: "center", paddingVertical: 24 },
+    empty: { color: native.secondaryLabel, fontSize: 15, textAlign: "center" },
+    emptyState: { alignItems: "center", gap: 8, paddingVertical: 32, paddingHorizontal: 12 },
+    emptyTitle: { color: native.label, fontSize: 17, fontWeight: "600", textAlign: "center" },
     add: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-end", padding: 8 },
     addLabel: { color: native.label, fontSize: 15 },
     tile: {
