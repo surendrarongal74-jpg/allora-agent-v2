@@ -138,7 +138,7 @@ function builtinParameters(tool: ConnectorTool) {
   if (tool.name === "list_fleet") return Type.Object({ bot_id: Type.Optional(Type.String()) });
   if (tool.name === "create_group") {
     return Type.Object({
-      name: Type.String({ minLength: 1 }),
+      name: Type.Optional(Type.String()),
       bot_ids: Type.Optional(Type.Array(Type.String())),
       bot_names: Type.Optional(Type.Array(Type.String())),
     });

@@ -1,6 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, Group } from "@rakazo/contracts";
-import { GROUP_MEMBER_MAX, GROUP_MEMBER_MIN, GROUP_NAME_MAX_LENGTH } from "@rakazo/contracts";
+import {
+  defaultGroupName,
+  GROUP_MEMBER_MAX,
+  GROUP_MEMBER_MIN,
+  GROUP_NAME_MAX_LENGTH,
+} from "@rakazo/contracts";
 import { BotAvatar, Button, Checkbox, Input, SectionHeading } from "@rakazo/ui-web";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -9,12 +14,12 @@ import { errorText } from "../../lib/query/user-error";
 import { useEventListener } from "../../lib/use-event-listener";
 import { DeleteItemDialog } from "../shell/create-delete-dialogs";
 
+function validMembers(selected: readonly string[]) {
+  return selected.length >= GROUP_MEMBER_MIN && selected.length <= GROUP_MEMBER_MAX;
+}
+
 function validSelection(name: string, selected: readonly string[]) {
-  return (
-    Boolean(name.trim()) &&
-    selected.length >= GROUP_MEMBER_MIN &&
-    selected.length <= GROUP_MEMBER_MAX
-  );
+  return Boolean(name.trim()) && validMembers(selected);
 }
 
 function sameMembers(left: readonly string[], right: readonly string[]) {
@@ -162,11 +167,19 @@ export function CreateGroupForm({
   const [error, setError] = useState<string | null>(null);
 
   async function create() {
-    if (submitting || !validSelection(name, selected)) return;
+    if (submitting || !validMembers(selected)) return;
     setSubmitting(true);
     setError(null);
+    // The name is optional: an empty one becomes the picked members' names.
+    const botNames = new Map(bots.map((bot) => [bot.id, bot.name]));
+    const fallbackName = defaultGroupName(
+      selected.flatMap((botId) => {
+        const botName = botNames.get(botId);
+        return botName ? [botName] : [];
+      }),
+    );
     try {
-      await onCreate({ name: name.trim(), botIds: selected });
+      await onCreate({ name: name.trim() || fallbackName, botIds: selected });
     } catch (cause) {
       setError(errorText(cause, t`Could not create group`));
     } finally {
@@ -196,12 +209,12 @@ export function CreateGroupForm({
         </p>
       ) : null}
       <label htmlFor={nameId} className="block text-body text-muted-foreground">
-        <Trans>Name</Trans>
+        <Trans>Name (optional)</Trans>
         <Input
           id={nameId}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={t`Name this group`}
+          placeholder={t`Defaults to the members' names`}
           maxLength={GROUP_NAME_MAX_LENGTH}
           className="mt-2"
         />
@@ -215,7 +228,7 @@ export function CreateGroupForm({
       />
       <Button
         className="mt-5 w-full"
-        disabled={submitting || !validSelection(name, selected)}
+        disabled={submitting || !validMembers(selected)}
         onClick={() => void create()}
       >
         {submitting ? <Trans>Creating…</Trans> : <Trans>Create group</Trans>}

@@ -6,6 +6,7 @@ import {
   CreateGroupInput,
   CreateRoutineInput,
   canonicalPiProviderId,
+  defaultGroupName,
   FLEET_WRITE_TOOL_NAMES,
   GROUP_MEMBER_MAX,
   GROUP_MEMBER_MIN,
@@ -175,7 +176,9 @@ async function prepareCreateGroup(
   }
   const members = await resolveBots(deps.prisma, run, { ids, names });
   if ("error" in members) return members;
-  const groupName = singleLine(text(args.name) ?? "");
+  // The name is optional: without one the group is named for its members, as in the apps.
+  const groupName =
+    singleLine(text(args.name) ?? "") || defaultGroupName(members.map((member) => member.name));
   const credential = credentialField({ name: groupName }, secrets);
   if (credential) return refuse(credential);
   const parsed = CreateGroupInput.safeParse({

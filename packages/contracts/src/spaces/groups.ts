@@ -48,7 +48,8 @@ const GroupBotIds = z
   .refine((ids) => new Set(ids).size === ids.length, { error: "botIds must be distinct" });
 
 export const CreateGroupInput = z.object({
-  name: z.string().trim().min(1).max(GROUP_NAME_MAX_LENGTH),
+  /** Optional: an empty name defaults to the members' names, in pick order. */
+  name: z.string().trim().max(GROUP_NAME_MAX_LENGTH).default(""),
   botIds: GroupBotIds,
 });
 export type CreateGroupInput = z.infer<typeof CreateGroupInput>;

@@ -356,9 +356,9 @@ describe("contracts", () => {
       name: "Draft team",
       botIds: ["bot-1", "bot-2"],
     });
-    expect(CreateGroupInput.safeParse({ name: "   ", botIds: ["bot-1", "bot-2"] }).success).toBe(
-      false,
-    );
+    // The name is optional; an empty one is filled with the members' names on create.
+    expect(CreateGroupInput.parse({ name: "   ", botIds: ["bot-1", "bot-2"] }).name).toBe("");
+    expect(CreateGroupInput.parse({ botIds: ["bot-1", "bot-2"] }).name).toBe("");
     expect(
       UpdateGroupInput.safeParse({ groupId: "group-1", botIds: ["bot-1", "bot-1"] }).success,
     ).toBe(false);

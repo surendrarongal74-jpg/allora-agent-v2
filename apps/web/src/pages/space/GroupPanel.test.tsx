@@ -52,7 +52,7 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => {
   };
 });
 
-import { GroupSettings } from "./GroupPanel";
+import { CreateGroupForm, GroupSettings } from "./GroupPanel";
 
 const group: Group = {
   id: "group-1",
@@ -370,5 +370,27 @@ describe("GroupSettings", () => {
         .querySelector('[role="checkbox"][aria-label="Remove Researcher from the group"]')
         ?.getAttribute("aria-checked"),
     ).toBe("true");
+  });
+});
+
+describe("CreateGroupForm", () => {
+  it("creates a group without a name, named for its members", async () => {
+    const onCreate = vi.fn(async () => undefined);
+    await act(async () => {
+      root.render(<CreateGroupForm bots={bots} onCancel={() => undefined} onCreate={onCreate} />);
+    });
+    expect(button("Create group").disabled).toBe(true);
+    for (const name of ["Researcher", "Writer"]) {
+      const box = container.querySelector<HTMLElement>(
+        `[role="checkbox"][aria-label="Add ${name} to the group"]`,
+      );
+      await act(async () => box!.click());
+    }
+    expect(button("Create group").disabled).toBe(false);
+    await click("Create group");
+    expect(onCreate).toHaveBeenCalledWith({
+      name: "Researcher, Writer",
+      botIds: ["bot-1", "bot-2"],
+    });
   });
 });

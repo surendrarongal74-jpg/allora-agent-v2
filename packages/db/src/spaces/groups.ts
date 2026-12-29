@@ -1,5 +1,10 @@
 import type { Actor, Group, GroupMember, SpaceGroup } from "@rakazo/contracts";
-import { GROUP_MEMBER_MAX, GROUP_MEMBER_MIN, resolveBotAvatarSet } from "@rakazo/contracts";
+import {
+  defaultGroupName,
+  GROUP_MEMBER_MAX,
+  GROUP_MEMBER_MIN,
+  resolveBotAvatarSet,
+} from "@rakazo/contracts";
 import { displayName } from "@rakazo/core";
 import { deletePageShareSecrets } from "../artifacts/page-shares.js";
 import {
@@ -403,8 +408,12 @@ export function createGroupRepos(prisma: PrismaClient) {
       return { ...group, members: presentMembers(group.members) };
     },
 
-    async createGroup(actor: Actor, input: { name: string; botIds: string[] }): Promise<Group> {
+    async createGroup(actor: Actor, input: { name?: string; botIds: string[] }): Promise<Group> {
       const members = await assertSpaceBots(prisma, actor, input.botIds);
+      // A group needs no name from its creator: an empty one reads as its members' names.
+      const name =
+        displayName(input.name, "") ||
+        displayName(defaultGroupName(members.map((member) => member.name)), "Group");
       const created = await prisma.$transaction(async (tx) => {
         await lockSpaceForContentCreation(tx, {
           spaceId: actor.spaceId,
@@ -414,7 +423,7 @@ export function createGroupRepos(prisma: PrismaClient) {
           data: {
             spaceId: actor.spaceId,
             userId: actor.userId,
-            name: displayName(input.name, ""),
+            name,
           },
         });
         await tx.chatGroupMember.createMany({
