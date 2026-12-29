@@ -1,5 +1,4 @@
-> **ALLORA** is a modified fork of [Rakazo](https://github.com/elie222/rakazo), used under the Apache License 2.0. See `LICENSE` and `NOTICE`. Changes: rebranded to ALLORA, new icons, and [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) (model `auto`, no API key needed) as the default AI.
-
+alloraagent 
 Intelligence Without Limits.
 
 Website: https://alloraagent.in · Android app: https://alloraagent.in/try · Free AI agent: https://alloraagent.in/free-ai-agent/
