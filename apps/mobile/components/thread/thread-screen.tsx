@@ -8,6 +8,7 @@ import {
   isRunWorking,
   liveActivityLine,
   liveBrowsing,
+  liveComputing,
   liveMessageComposing,
   newClientId,
   newestPageCards,
@@ -84,6 +85,7 @@ import { liveEndRunError } from "../../lib/thread/thread-window";
 import { RunErrorSheet } from "../cards/run-error-sheet";
 import { ThreadComposer } from "../composer/thread-composer";
 import { BrowserLiveCard } from "../computers/browser-live-card";
+import { ComputerLiveCard } from "../computers/computer-live-card";
 import { SelectTextSheet } from "../messages/select-text-sheet";
 import { FreeUsageChatNotice } from "../settings/free-model-usage";
 import { GlassBackdrop } from "../ui/glass-backdrop";
@@ -600,9 +602,16 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const [watchingPage, setWatchingPage] = useState(false);
   if (botRunning && !watchingPage && liveBrowsing(snap?.messages ?? [])) setWatchingPage(true);
   if (!botRunning && watchingPage) setWatchingPage(false);
+  // Once the bot uses its computer this run, the computer's screen stays live until the run ends.
+  const [watchingComputer, setWatchingComputer] = useState(false);
+  if (botRunning && !watchingComputer && liveComputing(snap?.messages ?? []))
+    setWatchingComputer(true);
+  if (!botRunning && watchingComputer) setWatchingComputer(false);
   const browserCard =
     watchingPage && botId ? (
       <BrowserLiveCard key={botId} botId={botId} name={titleBot?.name} step={activityLine} />
+    ) : watchingComputer && botId ? (
+      <ComputerLiveCard key={botId} botId={botId} name={titleBot?.name} step={activityLine} />
     ) : null;
   const workingFooter = (
     <>

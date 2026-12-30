@@ -224,6 +224,17 @@ describe("prepareFleetRequest create_group", () => {
     });
   });
 
+  it("names a group for its members when no name is given", async () => {
+    const { deps } = fakeFleet(fleet);
+    const prepared = await prepareFleetRequest(deps, run, "create_group", {
+      bot_names: ["Scout", "Ops"],
+    });
+    expect(prepared).toMatchObject({
+      ok: true,
+      canonical: { name: "Scout, Ops", botIds: ["bot-scout", "bot-ops"] },
+    });
+  });
+
   it.each([1, 11])("refuses %i members with a readable size error", async (count) => {
     const bots = Array.from({ length: count }, (_, index) => ({
       id: `bot-${index}`,

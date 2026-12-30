@@ -426,6 +426,29 @@ export function liveBrowsing(
   );
 }
 
+const COMPUTER_TOOLS = new Set([
+  "computer_observe",
+  "computer_act",
+  "open_path",
+  "launch_app",
+  "shell",
+  "request_takeover",
+]);
+
+/**
+ * Whether the bot is using its own computer (desktop, apps or shell) right now, by the tools its
+ * live progress is running. The chat shows the computer's screen live while this holds.
+ */
+export function liveComputing(
+  messages: readonly { id: string; blocks: readonly MessageBlock[] }[],
+): boolean {
+  const live = messages.findLast((message) => message.id.startsWith("progress:"));
+  const tail = live?.blocks.findLast((block) => block.kind === "progress");
+  return Boolean(
+    tail?.kind === "progress" && tail.pendingToolNames?.some((name) => COMPUTER_TOOLS.has(name)),
+  );
+}
+
 export type ToolStepOutcome = "succeeded" | "failed" | "stopped";
 export type ToolStep = Extract<MessageBlock, { kind: "steps" }>["steps"][number];
 

@@ -244,6 +244,7 @@ export async function loadGroupContext(
   groupId: string,
   self: { id: string; name: string },
   sharedSpace = false,
+  userName?: string,
 ): Promise<string | undefined> {
   const group = await prisma.chatGroup.findUnique({
     where: { id: groupId },
@@ -263,6 +264,7 @@ export async function loadGroupContext(
     group.members.map((member) => member.bot),
     self,
     sharedSpace,
+    userName,
   );
 }
 

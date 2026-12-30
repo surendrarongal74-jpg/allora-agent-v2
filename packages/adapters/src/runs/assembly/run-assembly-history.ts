@@ -14,9 +14,11 @@ import {
 } from "../../runtime/context/history-compaction.prompt.js";
 import {
   historySpeaker,
+  loadGroupPeople,
   loadSpacePeople,
   loadThreadSpeakers,
   neutralizeSpeakerLabels,
+  personDisplayName,
 } from "../../runtime/context/history-speakers.js";
 import { loadAgentScratchpadContext } from "../../runtime/context/scratchpad-context.js";
 import { mapTurnTranscript } from "../../runtime/pi/pi-runtime-transcript.js";
@@ -44,12 +46,18 @@ export async function readThreadHistory(hold: RunHold, parts: { records: RunReco
     run.userId,
     messages,
   );
+  // A group thread in a personal space labels its person by display name too, so the bots
+  // address them by name instead of copying a "[User]" placeholder into their replies.
+  const groupPeople =
+    !people && thread.groupId ? await loadGroupPeople(deps.prisma, run.userId, messages) : null;
+  const labelPeople = people ?? groupPeople;
+  const userName = thread.groupId ? personDisplayName(labelPeople, run.userId) : undefined;
   const speakers = await loadThreadSpeakers(
     deps.prisma,
     thread,
     { spaceId: run.spaceId, bot },
     messages,
-    people,
+    labelPeople,
   );
   const threadContext = threadContextForRun(
     run.trigger,
@@ -122,7 +130,7 @@ export async function readThreadHistory(hold: RunHold, parts: { records: RunReco
     summary: threadContext.summary,
     historyCompactedUpToSeq: threadContext.historyCompactedUpToSeq,
   });
-  return { people, speakers, threadContext, compactedHistory };
+  return { people, userName, speakers, threadContext, compactedHistory };
 }
 
 export type ThreadHistory = Awaited<ReturnType<typeof readThreadHistory>>;

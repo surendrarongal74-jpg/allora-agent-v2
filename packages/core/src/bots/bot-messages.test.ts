@@ -252,6 +252,19 @@ describe("group members roster", () => {
     ]);
   });
 
+  it("names the user instead of a [User] placeholder when their name is known", () => {
+    const context = renderGroupMembersContext(
+      "Ops",
+      [{ id: "b_1", name: "Anya" }],
+      { id: "b_1", name: "Anya" },
+      false,
+      "Surendra",
+    );
+    expect(context).toContain('messages from the user, Surendra, start with "[Surendra]:"');
+    expect(context).toContain("The user you work for is Surendra.");
+    expect(context).not.toContain('start with "[User]:"');
+  });
+
   it("lists descriptions so group bots can pick a specialist", () => {
     const context = renderGroupMembersContext(
       "Launch desk",

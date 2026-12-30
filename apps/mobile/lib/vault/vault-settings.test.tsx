@@ -86,6 +86,7 @@ vi.mock("expo-router", () => {
 // the header.
 vi.mock("../native/native-controls", () => ({ iosAtLeast: () => state.ios26 }));
 vi.mock("react-native", () => ({
+  ActivityIndicator: element("span"),
   Alert: { alert: state.alert },
   Platform: { OS: "ios" },
   Pressable: element("span"),
@@ -890,6 +891,14 @@ it("shows an error when removing fails and keeps the item", async () => {
   await act(async () => alertButton("Remove").onPress?.());
   expect(container.textContent).toContain("Could not remove the item");
   expect(rows()).toContain("api.github.com: API key");
+});
+
+it("explains an empty vault instead of showing a blank screen", async () => {
+  state.credentials = [];
+  await render();
+  expect(rows()).toEqual([]);
+  expect(container.textContent).toContain("Your Vault is empty");
+  expect(container.textContent).toContain("Tap New item to add your first one.");
 });
 
 it("offers a retry when the vault fails to load", async () => {

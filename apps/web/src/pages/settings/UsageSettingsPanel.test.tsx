@@ -33,7 +33,10 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => ({
 
 const breakdown = vi.hoisted(() => ({ fetch: vi.fn() }));
 const catalog = vi.hoisted(() => ({
-  entries: [] as { provider: string; id: string; label: string; providerName?: string }[] | Error,
+  entries: [] as
+    | { provider: string; id: string; label: string; providerName?: string }[]
+    | Error
+    | Promise<never>,
   imageModels: [] as Array<{ provider: string; modelId: string; label: string }>,
 }));
 
@@ -433,11 +436,22 @@ it("names models and providers by their labels, and hides identifiers when none 
   }
 });
 
-it("distinguishes a failed catalog read from an unlisted model", async () => {
+it("names a model by its id when the catalog read fails, not as unlisted", async () => {
   const panel = await renderPanel(new Error("catalog offline"));
   try {
-    expect(panel.container.textContent).toContain("Model name unavailable");
+    expect(panel.container.textContent).toContain("m1");
     expect(panel.container.textContent).not.toContain("Unlisted model");
+    expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
+  } finally {
+    await panel.unmount();
+  }
+});
+
+it("names a model by its id while the catalog is still loading, never a stuck loading label", async () => {
+  const panel = await renderPanel(new Promise<never>(() => undefined));
+  try {
+    expect(panel.container.textContent).toContain("m1");
+    expect(panel.container.textContent).not.toContain("Loading model name");
     expect(panel.totals()).toEqual(["3", "467", "$0.04"]);
   } finally {
     await panel.unmount();

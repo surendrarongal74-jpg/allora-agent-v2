@@ -232,6 +232,19 @@ export const computerTools: ConnectorTool[] = [
     },
   },
   {
+    name: "share_site",
+    description:
+      "Publish a website you built on this computer and get a public https link to it. Pass the folder that holds its index.html (the built output, e.g. dist/ or build/; for Vite set base: './'). The files are copied to the server, so anyone with the link can open it without signing in, and it keeps working after the computer stops. Call it again after changes to get a fresh link. Put the returned url on its own line in your reply: the chat shows a live preview with a Share button. Never give the user a localhost link.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: { type: "string", description: "Folder holding index.html." },
+        title: { type: "string", description: "Short name of the site." },
+      },
+      required: ["path"],
+    },
+  },
+  {
     name: "shell",
     description: shellDescription("computer_observe"),
     inputSchema: {

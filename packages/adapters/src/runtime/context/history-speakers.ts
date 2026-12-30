@@ -2,7 +2,7 @@ import { botMessageContext } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { loadMessageAuthors, storedMessageBlocks } from "@rakazo/db";
 
-/** What the model reads for the person of a personal space: never their real name. */
+/** What the model reads for the person of a personal space's direct chat, or when they have no name. */
 export const USER_SPEAKER = "User";
 /** Label for a bot whose record is gone, so its messages are still not mistaken for the receiver's own. */
 export const UNKNOWN_BOT_SPEAKER = "another bot";
@@ -48,6 +48,37 @@ export async function loadSpacePeople(
   rows: Array<{ authorUserId?: string | null }>,
 ): Promise<Map<string, string> | null> {
   if (memberCount < 2) return null;
+  return loadPeopleLabels(prisma, runnerUserId, rows);
+}
+
+/**
+ * Labels for the people of a group thread in a personal space: the runner (and any author) by
+ * their display name, so the bots in the group address the user by name instead of a "[User]"
+ * placeholder. Only group threads use this; a personal direct chat stays unlabelled.
+ */
+export async function loadGroupPeople(
+  prisma: Pick<PrismaClient, "user">,
+  runnerUserId: string,
+  rows: Array<{ authorUserId?: string | null }>,
+): Promise<Map<string, string> | null> {
+  const people = await loadPeopleLabels(prisma, runnerUserId, rows);
+  return people.size > 0 ? people : null;
+}
+
+/** The display name the model reads for a person, or undefined when they have none. */
+export function personDisplayName(
+  people: ReadonlyMap<string, string> | null | undefined,
+  userId: string | null | undefined,
+): string | undefined {
+  const name = userId ? people?.get(userId) : undefined;
+  return name && name !== USER_SPEAKER ? name : undefined;
+}
+
+async function loadPeopleLabels(
+  prisma: Pick<PrismaClient, "user">,
+  runnerUserId: string,
+  rows: Array<{ authorUserId?: string | null }>,
+): Promise<Map<string, string>> {
   const authors = await loadMessageAuthors(prisma, [
     runnerUserId,
     ...rows.map((row) => row.authorUserId),

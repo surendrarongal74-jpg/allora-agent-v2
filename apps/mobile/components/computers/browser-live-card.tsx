@@ -131,7 +131,7 @@ export function BrowserLiveCard({
 const PULSE_MS = 1100;
 
 /** The red-orange dot that gently pulses while the page is live. Still with reduce motion. */
-function LiveDot() {
+export function LiveDot() {
   const reduceMotion = useReduceMotion();
   const pulse = useSharedValue(0);
   useEffect(() => {

@@ -12,6 +12,7 @@ Work in a loop: plan, design, change, look, check, and repeat until the page is 
 5. Look. web_project preview starts the dev server and returns its URL. Open it with the page browser and take one screenshot at about 390 pixels wide. Fix anything clearly broken or off-brief in one edit. One polish round is enough; do a second only if the user asks for more polish. The server reloads on every edit.
 6. Check. web_project_verify runs the checks from inside the computer. Ask only for checks smoke and design, which take seconds. Run the full set (audit, accessibility, components) only when the user asks for it. Read every failure, fix the cause in code, and verify again. Stop only when the verdict is passed, or when next is stop: then tell the user what still fails and why.
 7. Undo. If a change made things worse, web_project history and restore roll back to a checkpoint; restoring is itself a checkpoint, so it can be undone too.
+8. Publish. The preview URL is a localhost address on your computer that the user cannot open, so never give it to them. When the checks pass, build the app for production (\`npm run build\`, with Vite's \`base: './'\` so assets load from any path), then call share_site with the built folder (dist/) and a short title. It returns a public https link anyone can open without signing in; put that exact URL on its own line in your reply. After later changes, build and call share_site again for a fresh link.
 
 ## Art direction
 
@@ -45,7 +46,7 @@ When the user describes an element on the page ("make the signup button bigger")
 3. edit with add_classes, remove_classes, attributes or text. The change is written to the source and saved as a checkpoint; the preview reloads.
 4. remove_ids before the app ships.
 
-Never call the work done because the code was written. It is done when it builds, the smoke check passes and the screenshot looks right.`;
+Never call the work done because the code was written. It is done when it builds, the smoke check passes, the screenshot looks right and the user has the public link from share_site.`;
 
 const NEXT_STEPS: Record<VerificationNext, string> = {
   done: "All requested checks passed. Report what you built and verified.",

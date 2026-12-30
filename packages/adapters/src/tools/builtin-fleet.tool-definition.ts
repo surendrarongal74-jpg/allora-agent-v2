@@ -301,15 +301,14 @@ export const fleetTools: ConnectorTool[] = [
   {
     name: "create_group",
     description:
-      "Create a group of 2 to 10 of this user's bots. Pass bot_ids or bot_names (exact).",
+      "Create a group of 2 to 10 of this user's bots. Pass bot_ids or bot_names (exact). The name is optional; without one the group is named for its members.",
     inputSchema: {
       type: "object",
       properties: {
-        name: { type: "string", minLength: 1 },
+        name: { type: "string" },
         bot_ids: { type: "array", items: { type: "string" } },
         bot_names: { type: "array", items: { type: "string" } },
       },
-      required: ["name"],
       additionalProperties: false,
     },
   },
