@@ -10,7 +10,7 @@ import { CHIEF_TEMPLATE_INSTRUCTIONS } from "./chief-template.prompt.js";
 export const BOT_TEMPLATES: readonly BotTemplate[] = [
   {
     id: "chief",
-    version: 2,
+    version: 3,
     name: "Chief",
     summary: "Builds a team of bots for big jobs and hands you the tested result",
     sample: [

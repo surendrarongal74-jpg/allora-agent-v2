@@ -38,12 +38,38 @@ export async function ensureFirstBot(
   deps: FirstBotDeps,
   actor: Actor,
 ): Promise<{ botId: string | null }> {
+  const existing = await existingFirstBot(deps.prisma, actor);
+  if (existing) await bestEffort("chief instructions refresh", refreshChiefInstructions(deps.prisma, existing));
   const botId =
-    (await existingFirstBot(deps.prisma, actor)) ??
+    existing ??
     (await createFirstBot(deps, actor)) ??
     // Another tab or device may have made Chief between the two reads, so its history is Chief.
     (await existingFirstBot(deps.prisma, actor));
   return { botId };
+}
+
+const ERRANDS_HEADING = "## Errands and real-world tasks";
+
+/**
+ * A Chief made from an older template gets the errands section, so it uses its computer for
+ * real-world tasks. Only a Chief whose instructions still open with the template's first line and
+ * lack the section is touched; instructions the person rewrote are left alone.
+ */
+async function refreshChiefInstructions(prisma: PrismaClient, botId: string): Promise<void> {
+  const template = CHIEF_TEMPLATE?.instructions;
+  if (!template?.includes(ERRANDS_HEADING)) return;
+  await runAsSystem("first bot adds the errands section to an older Chief", async () => {
+    const bot = await prisma.bot.findUnique({ where: { id: botId }, select: { instructions: true } });
+    const current = bot?.instructions ?? "";
+    if (!current.startsWith(template.slice(0, 40)) || current.includes(ERRANDS_HEADING)) return;
+    const start = template.indexOf(ERRANDS_HEADING);
+    const end = template.indexOf("## 1. Plan");
+    const section = template.slice(start, end);
+    const next = current.includes("## 1. Plan")
+      ? current.replace("## 1. Plan", `${section}## 1. Plan`)
+      : `${current}\n\n${section.trimEnd()}`;
+    await prisma.bot.update({ where: { id: botId }, data: { instructions: next } });
+  });
 }
 
 async function existingFirstBot(prisma: PrismaClient, actor: Actor): Promise<string | null> {

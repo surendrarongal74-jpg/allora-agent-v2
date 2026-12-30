@@ -221,6 +221,14 @@ html:has([data-space-switch="main"]) textarea:focus-visible {
   outline: 2px solid #20c5b1;
   outline-offset: 3px;
 }
+/* The message bar shows focus on its rounded pill, so its text field draws no box of its own. */
+html:has([data-space-switch="main"]) [data-testid="composer-bar"] textarea:focus-visible {
+  outline: none;
+}
+html:has([data-space-switch="main"]) [data-testid="composer-bar"]:focus-within {
+  border-color: rgb(32 197 177 / 45%);
+  box-shadow: 0 0 0 3px rgb(32 197 177 / 12%);
+}
 @keyframes allora-glass-enter {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
