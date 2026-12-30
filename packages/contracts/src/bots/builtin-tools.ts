@@ -30,6 +30,7 @@ export const BUILTIN_TOOL_NAMES = [
   "read_file",
   "write_file",
   "attach_file",
+  "share_site",
   "shell",
   "user_computer_list",
   "user_computer_shell",

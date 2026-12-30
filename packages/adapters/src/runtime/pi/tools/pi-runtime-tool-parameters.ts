@@ -70,6 +70,12 @@ function builtinParameters(tool: ConnectorTool) {
   if (tool.name === "write_file") {
     return Type.Object({ path: Type.String(), content: Type.String() });
   }
+  if (tool.name === "share_site") {
+    return Type.Object({
+      path: Type.String({ minLength: 1 }),
+      title: Type.Optional(Type.String({ maxLength: 120 })),
+    });
+  }
   if (tool.name === "request_takeover") {
     return Type.Object({ reason: Type.String() });
   }

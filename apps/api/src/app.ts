@@ -60,6 +60,7 @@ import {
   RunStarter,
   resolveDeploymentModel,
   ScriptedAgentRuntime,
+  SITE_PATH_PREFIX,
   SpaceMemoryProviderResolver,
   StripeBillingProvider,
   startServerFoundation,
@@ -126,6 +127,7 @@ import { localSignupAdmitter, mountLocalComputerHost } from "./computers/local-s
 import { mountScreenTarget } from "./computers/screen-proxy.js";
 import { storeInboundAttachment } from "./content/artifacts.js";
 import { mountSharedPages } from "./content/shared-pages.js";
+import { mountSharedSites } from "./content/shared-sites.js";
 import { apiEmail, emailErrorLogger } from "./email/email.js";
 import { mountEmailInboundRoute } from "./email/email-inbound.js";
 import { lifecycleEmailScheduler } from "./email/lifecycle-email.js";
@@ -753,6 +755,8 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       origin: (origin, c) => {
         // Anyone may submit a plugin from any site; the endpoint reads no cookies.
         if (c.req.path === PLUGIN_SUBMISSIONS_PATH) return "*";
+        // A published site is public static files that read no cookies.
+        if (c.req.path.startsWith(SITE_PATH_PREFIX)) return "*";
         if (!origin) return env.webOrigin;
         return isTrustedOrigin(origin, env) ? origin : "";
       },
@@ -808,6 +812,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   mountScreenTarget(app, prisma, env.screenProxySecret);
   mountScriptAssets(app);
   mountSharedPages(app, { prisma, artifacts }, requestClientIp);
+  mountSharedSites(app, { prisma, artifacts }, requestClientIp);
   const auditAuthResponse = createAuthResponseAudit();
   for (const [path, reason] of SYSTEM_CONTEXT_PATHS) {
     app.use(path, (_c, next) => runAsSystem(reason, next));

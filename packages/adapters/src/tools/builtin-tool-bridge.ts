@@ -28,6 +28,7 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   "write_file",
   "list_files",
   "attach_file",
+  "share_site",
   "web_search",
   "web_fetch",
   "service_search",

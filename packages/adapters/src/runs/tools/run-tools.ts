@@ -41,6 +41,7 @@ import { pageTools } from "./run-tools-pages.js";
 import { preferenceTools } from "./run-tools-preferences.js";
 import { purchaseTools } from "./run-tools-purchases.js";
 import { secretTools } from "./run-tools-secrets.js";
+import { siteTools } from "./run-tools-sites.js";
 import { taskTools } from "./run-tools-tasks.js";
 import {
   USER_COMPUTER_ACT_TOOL,
@@ -61,6 +62,7 @@ const ownComputerResult = (tool: string) =>
 const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(computerTools),
   ...Object.entries(fileTools),
+  ...Object.entries(siteTools),
   ...Object.entries(pageTools),
   ...Object.entries(memoryTools),
   [

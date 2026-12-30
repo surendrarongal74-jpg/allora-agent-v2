@@ -54,6 +54,9 @@ describe.each(caddyfiles)("%s access log", (filename) => {
       "/novnc/session/view/REDACTED/websockify",
     );
     expect(redact("/api/v1/pages/shared/Zm9vYmFy_-x")).toBe("/api/v1/pages/shared/REDACTED");
+    expect(redact("/api/v1/sites/Zm9vYmFy_-x/assets/app.js")).toBe(
+      "/api/v1/sites/REDACTED/assets/app.js",
+    );
     expect(redact("/p/q3-plan-Zm9vYmFy_-x?ref=1")).toBe("/p/REDACTED?ref=1");
     expect(redact("/app/p/page1")).toBe("/app/p/page1");
     expect(redact("/rpc/threads/get?botId=b1")).toBe("/rpc/threads/get?botId=b1");
