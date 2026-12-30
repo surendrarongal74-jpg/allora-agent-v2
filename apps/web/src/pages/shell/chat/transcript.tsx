@@ -16,6 +16,7 @@ import {
   isPeerReceiptBlocks,
   liveActivityLine,
   liveBrowsing,
+  liveComputing,
   liveMessageComposing,
   peerExchangeLines,
   projectBotMentions,
@@ -43,6 +44,7 @@ import {
 import { ActiveBotGlyph } from "../../../components/ai/CollaborationMarker";
 import { VoiceChatCard } from "../../../components/call/VoiceChatCard";
 import { BrowserLiveCard } from "../../../components/computers/BrowserLiveCard";
+import { ComputerLiveCard } from "../../../components/computers/ComputerLiveCard";
 import {
   isDetachedRange,
   lastSelectedText,
@@ -322,6 +324,14 @@ export const Transcript = memo(function Transcript({
   if (!running && watchingPage) setWatchingPage(false);
   const browsingBotId =
     watchingPage && workingBots.length === 1 ? workingBots[0]?.botId : undefined;
+  // Once the bot uses its computer this run, its screen stays live until the run ends.
+  const [watchingComputer, setWatchingComputer] = useState(false);
+  if (running && !watchingComputer && liveComputing(messages)) setWatchingComputer(true);
+  if (!running && watchingComputer) setWatchingComputer(false);
+  const computingBotId =
+    !browsingBotId && watchingComputer && workingBots.length === 1
+      ? workingBots[0]?.botId
+      : undefined;
   const [quoteDraft, setQuoteDraft] = useState<{
     message: ThreadMessage;
     text: string;
@@ -863,6 +873,14 @@ export const Transcript = memo(function Transcript({
               key={browsingBotId}
               botId={browsingBotId}
               step={liveActivityLine(messages)}
+            />
+          ) : null}
+          {computingBotId ? (
+            <ComputerLiveCard
+              key={computingBotId}
+              botId={computingBotId}
+              step={liveActivityLine(messages)}
+              onOpen={() => onOpenComputer(computingBotId)}
             />
           ) : null}
         </div>

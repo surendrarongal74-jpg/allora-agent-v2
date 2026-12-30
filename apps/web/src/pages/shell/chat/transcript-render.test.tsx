@@ -29,6 +29,33 @@ vi.mock("./message-view", async () => {
   };
 });
 
+vi.mock("../../../components/computers/ComputerLiveCard", async () => {
+  const { createElement } = await import("react");
+  return {
+    ComputerLiveCard: ({
+      botId,
+      step,
+      onOpen,
+    }: {
+      botId: string;
+      step?: string;
+      onOpen?: () => void;
+    }) =>
+      createElement(
+        "button",
+        { type: "button", "data-testid": "computer-live-card", "data-bot": botId, onClick: onOpen },
+        step,
+      ),
+  };
+});
+vi.mock("../../../components/computers/BrowserLiveCard", async () => {
+  const { createElement } = await import("react");
+  return {
+    BrowserLiveCard: ({ botId }: { botId: string }) =>
+      createElement("div", { "data-testid": "browser-live-card", "data-bot": botId }),
+  };
+});
+
 vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => children,
   useLingui: () => ({
@@ -69,7 +96,17 @@ function message(id: string, text: string): ThreadMessage {
   };
 }
 
-function Host({ messages }: { messages: ThreadMessage[] }) {
+function Host({
+  messages,
+  running = false,
+  workingBots = [],
+  onOpenComputer,
+}: {
+  messages: ThreadMessage[];
+  running?: boolean;
+  workingBots?: { botId: string; color: string }[];
+  onOpenComputer?: (botId?: string) => void;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const artifactTarget = useMemo(() => ({ botId: "bot" }), []);
   const none = useMemo(() => new Set<string>(), []);
@@ -100,8 +137,8 @@ function Host({ messages }: { messages: ThreadMessage[] }) {
       loadingOlder={false}
       answerableAskIds={none}
       dismissableAskIds={none}
-      running={false}
-      workingBots={[]}
+      running={running}
+      workingBots={workingBots}
       onLoadOlder={reply}
       onOpenBot={reply}
       onAnswer={answer}
@@ -119,7 +156,7 @@ function Host({ messages }: { messages: ThreadMessage[] }) {
       speakingMessageId={null}
       callHoldsSpeaker={false}
       onSpeak={reply}
-      onOpenComputer={reply}
+      onOpenComputer={onOpenComputer ?? reply}
       onReleaseComputer={resolved}
     />
   );
@@ -231,4 +268,54 @@ it("reserves the hover actions' room beside a full-width question card", () => {
   );
   expect(bubbleFrame?.className).toContain("calc(100%_-_8rem)");
   expect(cardFrame?.className).toContain("calc(100%_-_8rem)");
+});
+
+function progress(pendingToolNames: string[], text = "Running npm run build"): ThreadMessage {
+  return {
+    ...message("progress:run", ""),
+    blocks: [{ kind: "progress", text, activity: true, pendingToolNames }],
+  };
+}
+
+it("shows the computer live while a computer tool runs, until the run ends, and opens it", () => {
+  const open = vi.fn();
+  const bots = [{ botId: "bot-1", color: "blue" }];
+  const card = () =>
+    container.querySelector<HTMLButtonElement>('[data-testid="computer-live-card"]');
+  act(() => root.render(<Host messages={[progress(["web_search"])]} running workingBots={bots} />));
+  expect(card()).toBeNull();
+  act(() =>
+    root.render(
+      <Host messages={[progress(["shell"])]} running workingBots={bots} onOpenComputer={open} />,
+    ),
+  );
+  expect(card()?.dataset.bot).toBe("bot-1");
+  expect(card()?.textContent).toBe("Running npm run build");
+  act(() => card()!.click());
+  expect(open).toHaveBeenCalledWith("bot-1");
+  // It stays while the run goes on with other tools, then goes when the run ends.
+  act(() =>
+    root.render(
+      <Host
+        messages={[progress(["web_search"])]}
+        running
+        workingBots={bots}
+        onOpenComputer={open}
+      />,
+    ),
+  );
+  expect(card()).not.toBeNull();
+  act(() => root.render(<Host messages={[progress([])]} running={false} workingBots={bots} />));
+  expect(card()).toBeNull();
+});
+
+it("shows the page card instead of the computer card while the bot browses", () => {
+  const bots = [{ botId: "bot-1", color: "blue" }];
+  act(() =>
+    root.render(
+      <Host messages={[progress(["browser_act", "shell"])]} running workingBots={bots} />,
+    ),
+  );
+  expect(container.querySelector('[data-testid="browser-live-card"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="computer-live-card"]')).toBeNull();
 });

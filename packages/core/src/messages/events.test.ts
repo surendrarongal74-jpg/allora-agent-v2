@@ -13,6 +13,7 @@ import {
   isRunTerminalEvent,
   liveActivityLine,
   liveBrowsing,
+  liveComputing,
   normalizeResponseStreamingPreference,
   noteLastToolStep,
   projectMessages,
@@ -1229,6 +1230,33 @@ describe("liveBrowsing", () => {
     expect(liveBrowsing(live(["browser_act"]))).toBe(true);
     expect(liveBrowsing(live(["web_search"]))).toBe(false);
     expect(liveBrowsing([{ id: "m1", blocks: [{ kind: "text", text: "Done" }] }])).toBe(false);
+  });
+});
+
+describe("liveComputing", () => {
+  const live = (pendingToolNames: string[]) => [
+    { id: "progress:run-1", blocks: [{ kind: "progress" as const, text: "", pendingToolNames }] },
+  ];
+
+  it("is true while the live message runs a tool on the bot's own computer", () => {
+    for (const tool of ["computer_observe", "computer_act", "shell", "open_path", "launch_app"])
+      expect(liveComputing(live(["web_search", tool]))).toBe(true);
+  });
+
+  it("is false for page, web and user-computer tools, and once nothing is live", () => {
+    expect(liveComputing(live(["browser_act"]))).toBe(false);
+    expect(liveComputing(live(["web_search", "user_computer_shell"]))).toBe(false);
+    expect(liveComputing(live([]))).toBe(false);
+    expect(liveComputing([{ id: "m1", blocks: [{ kind: "text", text: "Done" }] }])).toBe(false);
+  });
+
+  it("reads only the newest live message", () => {
+    expect(
+      liveComputing([
+        ...live(["shell"]),
+        { id: "progress:run-2", blocks: [{ kind: "progress", text: "", pendingToolNames: [] }] },
+      ]),
+    ).toBe(false);
   });
 });
 
