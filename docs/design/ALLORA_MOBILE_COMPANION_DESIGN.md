@@ -199,3 +199,11 @@ The first mobile implementation pass is committed on `design/allora-companion-ex
 
 ### Remaining release gates
 This branch is an implementation preview, not a completed release. The following still require implementation and verification: end-to-end consistency across every mobile route, real-device Android/iOS visual review, accessibility and reduced-motion review, full mobile test/typecheck/lint results, and screenshot comparison. Existing model, voice, computer, approval, billing, auth, and provider behavior must remain unchanged. Do not mark the redesign complete or merge until those gates pass.
+
+
+### CI findings (2026-12-31)
+- The repository `ci` workflow completed successfully on the previous branch head; its changed-area logic skipped the mobile test, native-computer and production/mobile-publish jobs. This is not evidence of a passing mobile test suite.
+- CodeQL analysis for Actions, Python and JavaScript/TypeScript completed successfully.
+- Dependency Review failed before scanning because GitHub reports that the repository Dependency Graph is not enabled. Enable it under repository Settings → Security → Code security and analysis, then rerun the Security workflow.
+- Latest branch commits after that run have not yet received a fresh CI run. Re-run CI and Security on the current head before merge.
+- Android/iOS device QA and the full route-by-route acceptance checklist remain outstanding.
