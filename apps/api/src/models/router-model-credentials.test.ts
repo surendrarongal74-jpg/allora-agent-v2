@@ -645,7 +645,9 @@ describe("model credential persistence", () => {
     const check = vi.fn(async () => {
       throw new Error("Your model provider denied access to this model.");
     });
-    Object.assign(deps, { modelConnectionCheck: check });
+    // Accept the key check so the test never reaches the real provider over the network.
+    const keyCheck = vi.fn(async () => Response.json({ data: [] }));
+    Object.assign(deps, { modelConnectionCheck: check, modelConnectionFetch: keyCheck });
 
     const response = await call(handler, "models/connect", {
       provider: "groq",

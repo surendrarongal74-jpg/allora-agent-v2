@@ -6,6 +6,7 @@ import {
 } from "../../../browser/browser-provider-factory.js";
 import type { CdpConnect, CdpConnection } from "../../../browser/cdp-page-render.js";
 import { LightpandaBrowserProvider } from "./lightpanda-browser.js";
+import { ObscuraBrowserProvider } from "../obscura/obscura-browser.js";
 
 const context: AdapterContext = {
   operationId: "1",
@@ -43,6 +44,15 @@ function fakeBrowser(page: { url: string; html: string }) {
   const connect = vi.fn<CdpConnect>(async () => connection);
   return { connect, calls };
 }
+
+describe("Obscura default browser provider", () => {
+  it("is the default and supports explicit CDP configuration", () => {
+    expect(resolveBrowserProviderKind({})).toBe("obscura");
+    expect(resolveBrowserProviderKind({ BROWSER_PROVIDER: "computer" })).toBe("computer");
+    expect(createBrowserProvider().describe().id).toBe("obscura");
+    expect(new ObscuraBrowserProvider({ cdpUrl: "ws://obscura.internal:9222" }).describe().id).toBe("obscura");
+  });
+});
 
 describe("lightpanda browser provider", () => {
   it("is chosen by BROWSER_PROVIDER=lightpanda", () => {

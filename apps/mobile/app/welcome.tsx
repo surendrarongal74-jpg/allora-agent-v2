@@ -21,9 +21,9 @@ import { hapticImpact } from "../lib/native/haptics";
 
 
 const LINES = [
-  "Hi, I'm ALLORA — your AI agent.",
+  "Hi, I'm ALLORA — your AI companion.",
   "Hehe, that tickles!",
-  "I can chat, code, make images and more.",
+  "Let's chat, create, explore and get things done.",
   "Ready when you are. Tap Continue!",
 ];
 
@@ -170,11 +170,11 @@ function Typed({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#0B0820" },
+  screen: { flex: 1, backgroundColor: "#EAF4EE" },
   stage: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   center: { alignItems: "center", justifyContent: "center" },
   bubble: {
-    backgroundColor: "#1C1640",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 10,
@@ -183,17 +183,17 @@ const styles = StyleSheet.create({
   },
   shadow: { height: 14, borderRadius: 999, backgroundColor: "#000000", marginTop: 6 },
   greeting: {
-    color: "#F4F1FF",
+    color: "#174B48",
     fontSize: 19,
     fontWeight: "700",
     textAlign: "center",
     lineHeight: 26,
   },
-  caret: { color: "#FF8A1F" },
-  hint: { marginTop: 8, color: "#8C86A8", fontSize: 13 },
+  caret: { color: "#F47735" },
+  hint: { marginTop: 8, color: "#688078", fontSize: 13 },
   footer: { alignItems: "center", paddingBottom: 28 },
   continue: {
-    backgroundColor: "#FF7A10",
+    backgroundColor: "#F47735",
     paddingHorizontal: 28,
     paddingVertical: 11,
     borderRadius: 999,

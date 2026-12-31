@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ThinkingLevel } from "@rakazo/contracts";
+import { OPENAI_COMPATIBLE_PROVIDER_ID, type ThinkingLevel } from "@rakazo/contracts";
 import { botModelPick, botModelState, modelOptionKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
@@ -66,6 +66,7 @@ export default function ChatModelScreen() {
   const failure = bot.error ?? me.error ?? catalog.error ?? credentials.error;
   // With no provider connected there is nothing to switch to, so the sheet offers a connection.
   const connectable = Boolean(state?.nothingConnected);
+  const publikConnected = Boolean(credentials.data?.some((credential) => credential.provider === OPENAI_COMPATIBLE_PROVIDER_ID && credential.baseUrl === "https://publikhq.com/api/v1"));
   const local = useLocalModelSection();
 
   return (
@@ -84,6 +85,15 @@ export default function ChatModelScreen() {
         state?.thinkingLevels.length || connectable || local ? (
           <View style={{ marginBottom: 20, gap: 20 }}>
             {local}
+            <SettingsGroup label={t`Publik models`}>
+              <SettingsRow
+                accessibilityRole="button"
+                chevron={publikConnected ? undefined : "right"}
+                title={publikConnected ? t`Publik connected` : t`Sign in with publik to use Publik models`}
+                detail={publikConnected ? t`Publik models are available in the Cloud model list.` : t`Connect your optional publik account to unlock its model tiers.`}
+                onPress={publikConnected ? undefined : () => router.push("/models")}
+              />
+            </SettingsGroup>
             {state?.thinkingLevels.length ? (
               <SettingsGroup label={t`Thinking`}>
                 <MenuPicker
@@ -147,7 +157,7 @@ function useLocalModelSection() {
         />
       </SettingsGroup>
       {mode === "cloud" ? null : (
-        <SettingsGroup label={t`On this phone`}>
+        <SettingsGroup label={t`Local models`}>
           {installed.length ? (
             installed.map((row) => (
               <SettingsRow

@@ -1,6 +1,7 @@
 import { typeScale } from "@rakazo/ui-tokens";
 import { StyleSheet } from "react-native";
-import { mobileTokens } from "../../lib/appearance/appearance";
+import { mobileTokens, resolveMobileAppearance } from "../../lib/appearance/appearance";
+import { companionColors } from "../../lib/appearance/companion-palette";
 import { native } from "../../lib/native/native";
 
 // The web sidebar roster row, sized up a step for touch: 40pt avatars (web 38px), 12pt gap.
@@ -11,11 +12,12 @@ export const CREATE_MENU_GAP = 6;
 
 export function createInboxStyles() {
   const tokens = mobileTokens();
+  const companion = companionColors(resolveMobileAppearance());
   return StyleSheet.create({
     // The web sidebar's surface, which is what the phone-sized web app shows as its chat list.
     screen: {
       flex: 1,
-      backgroundColor: tokens.background,
+      backgroundColor: companion.canvas,
     },
     centered: {
       alignItems: "center",
@@ -60,7 +62,7 @@ export function createInboxStyles() {
     // Where Liquid Glass is unavailable.
     headerFill: {
       borderRadius: 22,
-      backgroundColor: native.fillPressed,
+      backgroundColor: companion.surface,
     },
     headerButton: {
       width: 40,
@@ -119,8 +121,8 @@ export function createInboxStyles() {
     rowSelected: {
       marginHorizontal: 8,
       paddingHorizontal: 8,
-      borderRadius: 8,
-      backgroundColor: tokens.sidebarAccent,
+      borderRadius: 16,
+      backgroundColor: companion.selected,
     },
     pinnedTiles: {
       flexDirection: "row",
