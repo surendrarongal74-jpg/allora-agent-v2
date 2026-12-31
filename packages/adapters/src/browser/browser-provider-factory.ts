@@ -1,6 +1,7 @@
 import type { BrowserProvider, SandboxProvider } from "@rakazo/adapter-kit";
 import { ComputerBrowserProvider } from "../computers/screens/computer-browser.js";
 import { LightpandaBrowserProvider } from "../providers/browser/lightpanda/lightpanda-browser.js";
+import { ObscuraBrowserProvider } from "../providers/browser/obscura/obscura-browser.js";
 import { EmulatorBrowserProvider } from "./browser-emulator.js";
 import type { FakeBrowserProviderOptions } from "./fake-browser.js";
 import { FakeBrowserProvider } from "./fake-browser.js";
@@ -12,13 +13,14 @@ export type CreateBrowserProviderOptions = FakeBrowserProviderOptions & {
 };
 
 /**
- * Production default is always `computer` (live CDP on the bot computer). Fake and emulator
- * are selected only by BROWSER_PROVIDER=fake or emulator, for offline conformance;
- * `lightpanda` reads pages through a headless browser at BROWSER_CDP_URL instead.
+ * Production default is obscura (headless CDP page reader). Mutating page actions still fall
+ * back to the visible computer browser until Obscura joins the live screenshot/control pipeline.
+ * Set BROWSER_PROVIDER=computer to force the computer browser, or fake/emulator for tests.
  */
 export function resolveBrowserProviderKind(source: NodeJS.ProcessEnv = process.env): string {
   const raw = source.BROWSER_PROVIDER?.trim().toLowerCase();
-  if (!raw || raw === "computer" || raw === "sandbox") return "computer";
+  if (!raw) return "obscura";
+  if (raw === "computer" || raw === "sandbox") return "computer";
   if (raw === "fake") return "fake";
   if (raw === "emulator") return "emulator";
   return raw;
@@ -40,6 +42,10 @@ export function createBrowserProvider(
       return new EmulatorBrowserProvider(options);
     case "lightpanda":
       return new LightpandaBrowserProvider({
+        cdpUrl: options?.cdpUrl ?? process.env.BROWSER_CDP_URL,
+      });
+    case "obscura":
+      return new ObscuraBrowserProvider({
         cdpUrl: options?.cdpUrl ?? process.env.BROWSER_CDP_URL,
       });
     default:

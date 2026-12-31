@@ -1,12 +1,14 @@
 import { typeScale } from "@rakazo/ui-tokens";
 import { StyleSheet } from "react-native";
-import { mobileTokens } from "../../../lib/appearance/appearance";
+import { mobileTokens, resolveMobileAppearance } from "../../../lib/appearance/appearance";
+import { companionColors } from "../../../lib/appearance/companion-palette";
 import { glassShadow, tokensAppearance } from "../../../lib/appearance/glass";
 import { HEADER_CONTROL_SIZE } from "../../../lib/native/native-controls";
 
 export function createThreadHeaderStyles() {
   const tokens = mobileTokens();
   const shadow = glassShadow(tokensAppearance(tokens));
+  const companion = companionColors(resolveMobileAppearance());
   return StyleSheet.create({
     titleCapsule: {
       flexDirection: "row",
@@ -19,7 +21,7 @@ export function createThreadHeaderStyles() {
       borderRadius: 999,
     },
     titleCapsuleFill: {
-      backgroundColor: tokens.glassFill,
+      backgroundColor: companion.surface,
       ...shadow,
     },
     title: {
@@ -42,8 +44,8 @@ export function createThreadHeaderStyles() {
     composerFill: {
       // The web composer bar: a 1px border round a card fill (dark) or the page (light).
       borderWidth: 1,
-      borderColor: tokens.border,
-      backgroundColor: tokens.glassFill,
+      borderColor: companion.border,
+      backgroundColor: companion.surface,
     },
   });
 }
