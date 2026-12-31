@@ -187,3 +187,15 @@ The redesign is not complete unless these existing capabilities remain reachable
 - No fake demo content or simulated successful task execution.
 - No forced Publik account linking.
 - No replacement of ALLORA's orange A identity with the reference app's mascot.
+
+## Implementation progress (2026-12-31)
+
+The first mobile implementation pass is committed on `design/allora-companion-experience`:
+- Added `apps/mobile/lib/appearance/companion-palette.ts` with separate light/dark mobile surface values. Shared cross-platform tokens are not modified.
+- Applied the companion surface palette to inbox background, header controls, selected rows, chat header surfaces, and the chat composer dock.
+- Updated empty-chat suggestion chips to use soft companion surfaces and teal text.
+- Refreshed the standalone welcome route to use a light mint canvas, white speech card, deep-teal copy, and ALLORA orange action while retaining its existing interactive mascot animation.
+- Added palette unit coverage in `companion-palette.test.ts`.
+
+### Remaining release gates
+This branch is an implementation preview, not a completed release. The following still require implementation and verification: end-to-end consistency across every mobile route, real-device Android/iOS visual review, accessibility and reduced-motion review, full mobile test/typecheck/lint results, and screenshot comparison. Existing model, voice, computer, approval, billing, auth, and provider behavior must remain unchanged. Do not mark the redesign complete or merge until those gates pass.
