@@ -207,3 +207,9 @@ This branch is an implementation preview, not a completed release. The following
 - Dependency Review failed before scanning because GitHub reports that the repository Dependency Graph is not enabled. Enable it under repository Settings → Security → Code security and analysis, then rerun the Security workflow.
 - Latest branch commits after that run have not yet received a fresh CI run. Re-run CI and Security on the current head before merge.
 - Android/iOS device QA and the full route-by-route acceptance checklist remain outstanding.
+
+## Browser and model access additions
+- The server-side page-browser default is Obscura over its Chrome DevTools Protocol endpoint (BROWSER_CDP_URL). Obscura stealth mode is not enabled. Set BROWSER_PROVIDER=computer to force the visible computer browser.
+- Obscura currently supplies the SSRF-checked page-reading path. Click/type operations intentionally fall back to the visible computer browser until the Obscura session is connected to the live screenshot/control pipeline; do not label a headless page as a live visual preview before that work is complete.
+- Chat model selection exposes a Publik sign-in entry. It routes to the existing optional account connection flow; it must not block Cloud or Local model use. Once connected, Publik models appear in the cloud model catalogue.
+- Local models remain device-scoped and are selected from the Local models section; download, device-fit, and storage/licence checks remain in the existing on-this-phone manager.
