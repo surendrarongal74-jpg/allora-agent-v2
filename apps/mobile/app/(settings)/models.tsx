@@ -423,22 +423,25 @@ export default function Models() {
               </>
             ) : null}
               {target.scope === "account" ? (
-              <SettingsGroup
-                label={t`Free cloud GPU`}
-                footer={t`Connect a temporary Kaggle model endpoint. The notebook runs in the cloud; your phone does not download the model.`}
-              >
-                <SettingsRow
-                  title={t`Connect a free cloud GPU`}
-                  detail={t`Set up Kaggle or review which notebook runtimes can connect to ALLORA.`}
-                  chevron="right"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/free-cloud-compute",
-                      params: { ...(spaceId ? { spaceId } : {}), makeDefault: firstConnection ? "true" : "false" },
-                    })
-                  }
-                />
-              </SettingsGroup>
+                <SettingsGroup
+                  label={t`Free cloud GPU`}
+                  footer={t`Connect a temporary Kaggle model endpoint. The notebook runs in the cloud; your phone does not download the model.`}
+                >
+                  <SettingsRow
+                    title={t`Connect a free cloud GPU`}
+                    detail={t`Set up Kaggle or review which notebook runtimes can connect to ALLORA.`}
+                    chevron="right"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/free-cloud-compute",
+                        params: {
+                          ...(spaceId ? { spaceId } : {}),
+                          makeDefault: firstConnection ? "true" : "false",
+                        },
+                      })
+                    }
+                  />
+                </SettingsGroup>
               ) : null}
               {/* Models on the phone belong to the device, not to an account or a Space. */}
             {target.scope === "account" && localAiEnabled() && canRunLocalModels() ? (
