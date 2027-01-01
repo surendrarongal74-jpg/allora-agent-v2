@@ -9,15 +9,16 @@ API bill. The notebook is [`kaggle/allora-deepseek-kaggle.ipynb`](../kaggle/allo
 2. On kaggle.com, choose **Create → New Notebook → File → Import Notebook**, then upload it.
 3. In the right panel, choose **Accelerator → GPU T4 x2** and turn **Internet → On**. Kaggle may require account verification before GPU access.
 4. Run the notebook cells. The first run downloads the selected model (about 20 GB for the 32B Q4 model).
-5. When the notebook prints its **Server URL**, **API key**, and **Model ID**, open ALLORA **Settings → Models → Free cloud GPU → Connect a cloud model**. Paste those three values and save.
+5. When the notebook prints its **Server URL**, **API key**, and **Model ID**, open ALLORA **Settings → Models → Free cloud GPU → Add a cloud model endpoint**. Paste those three values and save.
 6. If this is your first model connection, ALLORA can set it as the main model. Otherwise, select it from **Main model** after saving. Keep another model as a backup because the notebook can stop.
 
-You do not need to edit ALLORA's server `.env` file when using the app's model settings. Self-hosted deployments can still use the environment-variable block printed by the notebook.
+You do not need to edit ALLORA's server `.env` file when using the app's model settings. Self-hosted deployments can still use the environment-variable block printed by the notebook. Keep the Kaggle notebook private, and never publish its output while it contains the live API key.
 
 The notebook puts Ollama behind a small proxy that only answers requests carrying the printed key,
-then opens a temporary HTTPS tunnel. Keep the URL and key private. This is experimental, user-owned
-compute; it is not a stable or always-on service. See [Local models](./self-host-models.md#local-models)
-for the self-hosted environment-variable option.
+then opens a temporary HTTPS tunnel. The URL is reachable from the internet, so keep the key private
+and do not publish the notebook output. This is experimental, user-owned compute; it is not a stable
+or always-on service. See [Local models](./self-host-models.md#local-models) for the self-hosted
+environment-variable option.
 
 ## Choosing the model
 
