@@ -5,7 +5,6 @@ import { useMemo } from "react";
 import { Linking, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SettingsGroup, SettingsRow } from "../../components/settings/settings-group";
-import { NativeActionButton } from "../../components/native/native-action-button";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { native, useThemedStyles } from "../../lib/native/native";
 import { openModelConnection } from "../../lib/models/model-connection-request";
@@ -21,7 +20,7 @@ export default function FreeCloudCompute() {
   const router = useRouter();
   const sideInsets = useSideInsets();
   const styles = useThemedStyles(createStyles);
-  const { spaceId } = useLocalSearchParams<{ spaceId?: string }>();
+  const { spaceId, makeDefault } = useLocalSearchParams<{ spaceId?: string; makeDefault?: string }>();
   const target = useMemo(() => settingsTarget(spaceId), [spaceId]);
 
   useScreenHeader({ title: t`Free cloud GPU` });
@@ -30,7 +29,7 @@ export default function FreeCloudCompute() {
     const requestId = openModelConnection({
       provider: OPENAI_COMPATIBLE_PROVIDER_ID,
       credentialId: null,
-      makeDefault: false,
+      makeDefault: makeDefault === "true",
       target,
     });
     router.push({ pathname: "/model-connection", params: { requestId } });
@@ -83,12 +82,6 @@ export default function FreeCloudCompute() {
           />
         </SettingsGroup>
 
-        <NativeActionButton
-          label={t`Open Kaggle setup notebook`}
-          onPress={() => void Linking.openURL(KAGGLE_NOTEBOOK_URL)}
-          prominence="secondary"
-          fill="stretch"
-        />
       </ScrollView>
     </SafeAreaView>
   );
