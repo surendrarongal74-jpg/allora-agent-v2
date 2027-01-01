@@ -422,6 +422,7 @@ export default function Models() {
               ) : null}
               </>
             ) : null}
+              {target.scope === "account" ? (
               <SettingsGroup
                 label={t`Free cloud GPU`}
                 footer={t`Connect a temporary Kaggle model endpoint. The notebook runs in the cloud; your phone does not download the model.`}
@@ -438,6 +439,7 @@ export default function Models() {
                   }
                 />
               </SettingsGroup>
+              ) : null}
               {/* Models on the phone belong to the device, not to an account or a Space. */}
             {target.scope === "account" && localAiEnabled() && canRunLocalModels() ? (
               <SettingsGroup>
