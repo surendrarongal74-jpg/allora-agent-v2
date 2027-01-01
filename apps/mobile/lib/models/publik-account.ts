@@ -92,7 +92,7 @@ function safePublikUrl(value: unknown, pathPrefix: string): string | null {
       url.protocol !== "https:" ||
       url.origin !== PUBLIK_ORIGIN ||
       !url.pathname.startsWith(pathPrefix) ||
-      /[\\s\\\\]/.test(value)
+      /[\s\\]/.test(value)
     ) return null;
     return url.toString();
   } catch {
