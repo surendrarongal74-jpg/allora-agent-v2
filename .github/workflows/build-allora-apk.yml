@@ -36,6 +36,8 @@ jobs:
       # publik issues this pat_ token to be embedded in the app; it only mints capped keys for this app.
       EXPO_PUBLIC_PUBLIK_APP_TOKEN: ${{ secrets.PUBLIK_APP_TOKEN || 'pat_allora-agent-v2_ommlukrshhofgi2myeloj5dknes8to63' }}
       EXPO_PUBLIC_PUBLIK_APP_SLUG: ${{ vars.PUBLIK_APP_SLUG || 'allora-agent-v2' }}
+      # Local AI (Settings > Models > On this phone) is hidden in release builds unless this is on.
+      EXPO_PUBLIC_LOCAL_AI: "on"
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
