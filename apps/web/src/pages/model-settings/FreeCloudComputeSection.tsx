@@ -92,8 +92,9 @@ export function FreeCloudComputeSection({
 
       <p className="text-caption leading-[1.5] text-muted-foreground">
         <Trans>
-          Free GPU availability and quotas are not guaranteed. Keep another model connected as a
-          backup, and only send requests while your notebook session is active.
+          Free GPU availability and quotas are not guaranteed. Other hosts can connect through
+          this form when they provide an OpenAI-compatible endpoint and permit model serving. Keep
+          another model connected as a backup, and only send requests while your notebook is active.
         </Trans>
       </p>
       {panel}
