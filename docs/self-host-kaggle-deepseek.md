@@ -15,8 +15,9 @@ API bill. The notebook is [`kaggle/allora-deepseek-kaggle.ipynb`](../kaggle/allo
 You do not need to edit ALLORA's server `.env` file when using the app's model settings. Self-hosted deployments can still use the environment-variable block printed by the notebook.
 
 The notebook puts Ollama behind a small proxy that only answers requests carrying the printed key,
-then opens a Cloudflare quick tunnel to it, so the model is reachable over HTTPS without exposing
-Ollama itself. See [Local models](./self-host-models.md#local-models) for every setting.
+then opens a temporary HTTPS tunnel. Keep the URL and key private. This is experimental, user-owned
+compute; it is not a stable or always-on service. See [Local models](./self-host-models.md#local-models)
+for the self-hosted environment-variable option.
 
 ## Choosing the model
 
@@ -30,7 +31,7 @@ Ollama itself. See [Local models](./self-host-models.md#local-models) for every 
 
 - Kaggle sessions are temporary (the documented CPU/GPU session ceiling is up to 12 hours), and
   free GPU availability and quotas are limited and can change. Keep another model configured as a fallback.
-- The tunnel address changes on every restart: paste the new `RAKAZO_LOCAL_MODELS_URL` each time.
+- The temporary server URL changes after a restart. Update the **Server URL** on the saved ALLORA model connection and reconnect it.
 - These models read text only, so screenshot-based computer tools are unavailable while they are the model.
 - T4s are slow for a 32B model (a few tokens a second), and R1 models think before answering, so
   the notebook's output block raises ALLORA's stream timeouts to 10 minutes.
