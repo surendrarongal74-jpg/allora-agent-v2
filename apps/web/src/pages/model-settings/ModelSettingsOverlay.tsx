@@ -30,6 +30,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { SettingsPageHeader } from "../../components/settings/SettingsPageHeader";
+import { FreeCloudComputeSection } from "./FreeCloudComputeSection";
 import type { ModelCredential } from "../../lib/models/model-auth";
 import { useSpaceQueries } from "../../lib/query/query";
 import { CompatibleModelFields } from "./compatible-model-fields";
@@ -128,6 +129,10 @@ export function ModelSettingsOverlay({
     (entry) => entry.id,
     (entry) => entry.name,
   );
+  const cloudGpuProvider: ConnectableProvider = {
+    id: OPENAI_COMPATIBLE_PROVIDER_ID,
+    name: t`OpenAI-compatible endpoint`,
+  };
   const providers = allProviders.filter((entry) =>
     entry.baseUrl
       ? !savedCompatibleEndpointMatches(
@@ -454,6 +459,15 @@ export function ModelSettingsOverlay({
               connectionIds={credentials.map((credential) => credential.id)}
             />
           )}
+          {scope === "account" ? (
+            <FreeCloudComputeSection
+              disabled={busy}
+              onConnect={() =>
+                openConnection(cloudGpuProvider, { makeDefault: firstConnection }, null, "cloud-gpu")
+              }
+              panel={connectionAt === "cloud-gpu" ? panelFor(true) : null}
+            />
+          ) : null}
           {scope === "space" || firstConnection ? null : (
             <ProvidersSection
               credentials={credentials}
